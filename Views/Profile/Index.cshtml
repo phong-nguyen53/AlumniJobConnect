@@ -61,8 +61,8 @@
                         <div class="pf-avatar">
                             <img id="avatarPreview"
                                  src="@(hasAvatar
-                                                                                                                                        ? Url.Action("Avatar", "Profile")
-                                                                                                                                        : null)"
+                                                                                                                                                                         ? Url.Action("Avatar", "Profile")
+                                                                                                                                                                         : null)"
                                  alt="Ảnh đại diện"
                                  hidden="@(!hasAvatar)" />
 
@@ -393,46 +393,22 @@
                         </div>
                     }
 
-                    @if (graduationState > 0)
-                    {
-                        <section class="pf-graduation mt-4" aria-labelledby="graduationHeading">
-                            <div>
-                                <h2 id="graduationHeading" class="h5 fw-bold mb-3">Tình trạng tốt nghiệp</h2>
+                    <section class="pf-graduation mt-4" aria-labelledby="graduationHeading">
+                        <h2 id="graduationHeading" class="h5 fw-bold mb-3">Xác minh tốt nghiệp</h2>
+                        @if (isGraduate)
+                        {
+                            <span class="badge bg-success">Đã được quản trị viên xác minh</span>
+                            <p class="pf-help mt-3">Hồ sơ của bạn đã được công nhận là cựu sinh viên.</p>
+                        }
+                        else
+                        {
+                            <p class="pf-help mb-3">Gửi bằng tốt nghiệp hoặc giấy chứng nhận tốt nghiệp tạm thời để quản trị viên kiểm tra. Việc nhập năm tốt nghiệp không tự xác nhận hồ sơ.</p>
+                        }
+                        <a class="pf-save" style="display:inline-flex;text-decoration:none" href="@Url.Action("Index", "GraduationVerification", new { area = "" })">
+                            @(isGraduate ? "Xem kết quả xác minh" : "Gửi giấy tờ / Xem trạng thái")
+                        </a>
+                    </section>
 
-                                @if (graduationState == 2)
-                                {
-                                    <span class="badge bg-success">Cựu sinh viên</span>
-                                }
-                                else
-                                {
-                                    <p class="pf-help mb-3">
-                                        Khi xác nhận, hồ sơ của bạn sẽ hiển thị là Cựu sinh viên.
-                                        Hãy kiểm tra năm tốt nghiệp trước khi gửi.
-                                    </p>
-                                    <form method="post" action="@Url.RouteUrl("ConfirmGraduation")">
-                                        @Html.AntiForgeryToken()
-
-                                        <label for="confirmGraduationYear" class="form-label">
-                                            Năm tốt nghiệp
-                                        </label>
-
-                                        <input id="confirmGraduationYear"
-                                               name="graduationYear"
-                                               type="number"
-                                               class="form-control mb-3"
-                                               min="1900"
-                                               max="@currentYear"
-                                               value="@confirmationYear"
-                                               required />
-
-                                        <button type="submit" class="pf-save">
-                                            Xác nhận đã tốt nghiệp
-                                        </button>
-                                    </form>
-                                }
-                            </div>
-                        </section>
-                    }
                 </div>
             </div>
 

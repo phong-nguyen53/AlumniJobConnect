@@ -1,0 +1,68 @@
+@model System.Collections.Generic.List<AlumniJobConnect.Features.GraduationVerification.GraduationRequestRow>
+@using AlumniJobConnect.Features.GraduationVerification
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Xác minh tốt nghiệp"; Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml"; int currentPage = ViewBag.Page is int value ? value : 1; string state = (string)ViewBag.State;
+}
+<link rel="stylesheet" href="~/assets/css/graduation-verification.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/assets/css/graduation-request-actions.css" asp-append-version="true" />
+<main class="gv-page">
+    <header class="gv-head"><h1>Xác minh tốt nghiệp</h1><p class="gv-muted">Đối chiếu giấy tờ với thông tin hồ sơ trước khi duyệt. Khi từ chối, ghi rõ nội dung cần bổ sung.</p></header>
+    @if (TempData["Success"] is string success)
+    {
+        <div class="gv-alert" role="status">@success</div>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <div class="gv-alert error" role="alert">@error</div>
+    }
+    <nav class="gv-tabs" aria-label="Lọc trạng thái">
+        @foreach (var s in new[] { "Pending", "Approved", "Rejected", "Cancelled", "Superseded" })
+        {
+            <a href="@Url.Action("Index", "GraduationVerifications", new { area = "Admin", state = s })" aria-current="@(state == s ? "page" : null)">@GraduationData.Label(s)</a>
+        }
+    </nav>
+    @if (Model.Count == 0)
+    {
+        <div class="gv-card gv-empty">Không có yêu cầu trong nhóm này.</div>
+    }
+    @foreach (var r in Model)
+    {
+        <article class="gv-card">
+            <div class="gv-meta"><strong>#@r.RequestId · @r.FullName</strong><span class="gv-pill @r.State">@GraduationData.Label(r.State)</span></div>
+            <div class="gv-grid">
+                <div><p>Mã sinh viên: @(r.StudentCode ?? "Chưa cập nhật")</p><p>Năm tốt nghiệp đề nghị: <strong>@r.GraduationYear</strong></p><p class="gv-muted">Gửi: @r.CreatedAtUtc.AddHours(7).ToString("dd/MM/yyyy HH:mm")</p></div>
+                <div><a class="gv-button gv-outline" href="@Url.Action("Download", "GraduationDocuments", new { area = "", id = r.RequestId })">Tải giấy tờ để kiểm tra</a><p class="gv-muted">@r.DocumentName</p></div>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(r.Notes))
+            {
+                <p class="gv-note">@r.Notes</p>
+            }
+            @if (r.State == "Pending")
+            {
+                <form method="post" action="@Url.Action("Review","GraduationVerifications",new{area="Admin"})" asp-antiforgery="false">
+                    @Html.AntiForgeryToken()<input type="hidden" name="requestId" value="@r.RequestId" />
+                    <div class="gv-field"><label for="note-@r.RequestId">Nhận xét / lý do từ chối</label><textarea id="note-@r.RequestId" name="adminNote" maxlength="1000" rows="2"></textarea></div>
+                    <div class="gv-actions"><button class="gv-button" type="submit" name="decision" value="Approved">Duyệt tốt nghiệp</button><button class="gv-button gv-danger" type="submit" name="decision" value="Rejected">Từ chối và yêu cầu bổ sung</button></div>
+                </form>
+            }
+            else
+            {
+
+                <p class="gv-note">@(r.AdminNote ?? (r.State == "Cancelled" ? "Người gửi đã hủy yêu cầu." : r.State == "Superseded" ? "Người gửi đã chỉnh sửa và gửi bản mới." : "Không có ghi chú bổ sung."))</p>
+                <p class="gv-muted">Cập nhật: @((r.ReviewedAtUtc ?? r.ClosedAtUtc)?.AddHours(7).ToString("dd/MM/yyyy HH:mm"))</p>
+    }
+        </article>
+    }
+    <nav class="gv-actions" aria-label="Phân trang">
+        @if (currentPage > 1)
+        {
+            <a class="gv-button gv-outline" href="@Url.Action("Index", new { area = "Admin", state, page = currentPage - 1 })">← Trang trước</a>
+        }
+        <span>Trang @(currentPage)</span>
+        @if ((bool)ViewBag.HasMore)
+        {
+            <a class="gv-button gv-outline" href="@Url.Action("Index", new { area = "Admin", state, page = currentPage + 1 })">Trang sau →</a>
+        }
+    </nav>
+</main>

@@ -211,7 +211,9 @@ namespace AlumniJobConnect.Controllers
                     SELECT profile.AlumniId AS [Value]
                     FROM dbo.AlumniProfiles AS profile WITH (UPDLOCK, HOLDLOCK)
                     WHERE profile.UserId = {userId.Value}
-                      AND (profile.GraduationConfirmedAtUtc IS NOT NULL OR profile.IsGraduationVerified = 1)
+                      AND profile.IsGraduationVerified = 1
+                      AND EXISTS (SELECT 1 FROM dbo.GraduationRequests approved
+                                  WHERE approved.UserId = profile.UserId AND approved.State = 'Approved')
                       AND EXISTS (
                           SELECT 1 FROM dbo.Users AS account
                           INNER JOIN dbo.UserRoles AS userRole ON userRole.UserId = account.UserId
@@ -394,47 +396,14 @@ namespace AlumniJobConnect.Controllers
             return View("Index", model);
         }
 
+        // Giữ route cũ nhưng không còn cho phép tự xác nhận tốt nghiệp.
         [HttpPost("/Profile/ConfirmGraduation", Name = "ConfirmGraduation")]
         [Authorize(Roles = "Alumni")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ConfirmGraduation([FromForm] int graduationYear)
+        public async Task<IActionResult> ConfirmGraduation()
         {
-            var userId = GetCurrentUserId();
-
-            if (!userId.HasValue || !await CurrentUserIsActiveAsync())
-            {
-                return Forbid();
-            }
-
-            var currentYear = DateTime.UtcNow.AddHours(7).Year;
-
-            if (!ModelState.IsValid || graduationYear < 1900 || graduationYear > currentYear)
-            {
-                TempData["GraduationError"] = "Vui lòng nhập năm tốt nghiệp hợp lệ.";
-                return RedirectToAction(nameof(Index));
-            }
-
-            var updated = await _context.Database.ExecuteSqlInterpolatedAsync($"""
-                UPDATE dbo.AlumniProfiles
-                SET GraduationYear = {graduationYear},
-                    GraduationConfirmedAtUtc = SYSUTCDATETIME(),
-                    ProfileUpdatedAt = SYSDATETIME()
-                WHERE UserId = {userId.Value}
-                  AND GraduationConfirmedAtUtc IS NULL
-                  AND IsGraduationVerified = 0
-                """);
-
-            if (updated > 0)
-            {
-                TempData["GraduationSuccess"] = "Đã xác nhận tốt nghiệp.";
-            }
-            else
-            {
-                TempData["GraduationError"] =
-                    "Hồ sơ đã xác nhận tốt nghiệp hoặc chưa có hồ sơ sinh viên.";
-            }
-
-            return RedirectToAction(nameof(Index));
+            if (!await CurrentUserIsActiveAsync()) return Forbid();
+            return RedirectToAction("Index", "GraduationVerification");
         }
 
         // =====================================================
@@ -575,8 +544,9 @@ namespace AlumniJobConnect.Controllers
                         UPDATE dbo.AlumniProfiles
                         SET GraduationYear = {model.GraduationYear}
                         WHERE UserId = {userId.Value}
-                          AND GraduationConfirmedAtUtc IS NULL
-                          AND IsGraduationVerified = 0
+                          AND NOT EXISTS (SELECT 1 FROM dbo.GraduationRequests approved
+                                          WHERE approved.UserId = dbo.AlumniProfiles.UserId
+                                            AND approved.State = 'Approved')
                         """);
 
                     await transaction.CommitAsync();
@@ -682,10 +652,7 @@ namespace AlumniJobConnect.Controllers
 
             ViewBag.IsOwner = isOwner;
 
-            if (isOwner)
-            {
-                ViewData["GraduationState"] = await GetGraduationStateAsync(profile.UserId);
-            }
+            ViewData["GraduationState"] = await GetGraduationStateAsync(profile.UserId);
 
             return View(profile);
         }
@@ -762,7 +729,9 @@ namespace AlumniJobConnect.Controllers
         {
             return _context.Database.SqlQuery<int>($"""
                 SELECT CASE
-                    WHEN IsGraduationVerified = 1 OR GraduationConfirmedAtUtc IS NOT NULL
+                    WHEN IsGraduationVerified = 1 AND EXISTS (
+                        SELECT 1 FROM dbo.GraduationRequests approved
+                        WHERE approved.UserId = dbo.AlumniProfiles.UserId AND approved.State = 'Approved')
                         THEN 2
                     ELSE 1
                 END AS [Value]

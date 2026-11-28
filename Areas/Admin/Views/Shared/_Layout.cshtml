@@ -1,6 +1,6 @@
-﻿<!DOCTYPE html>
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<!DOCTYPE html>
 <html lang="vi">
-
 <head>
     <!-- Required meta tags -->
     <meta charset="utf-8">
@@ -23,488 +23,692 @@
     <!-- endinject -->
     <link rel="shortcut icon" href="~/admin/assets/images/favicon.png" />
     <style>
-        #admin-menu-backdrop {
+
+        :root {
+            --ac-side: 268px;
+            --ac-top: 82px;
+            --ac-ink: #153d35;
+            --ac-mute: #647971;
+            --ac-green: #008e6a;
+            --ac-line: #e1eae6;
+            --ac-bg: #f3f6f5
+        }
+
+        body.ac-admin {
+            margin: 0;
+            background: var(--ac-bg);
+            font-family: "Segoe UI",Arial,sans-serif;
+            color: var(--ac-ink);
+            font-size: 14px
+        }
+
+        .ac-admin * {
+            box-sizing: border-box
+        }
+
+        .ac-admin a:focus-visible, .ac-admin button:focus-visible, .ac-admin summary:focus-visible {
+            outline: 3px solid #50d6b2;
+            outline-offset: 4px
+        }
+
+        .ac-skip {
             position: fixed;
-            inset: 0;
-            z-index: 1039;
-            border: 0;
-            background: rgba(16,34,28,.35);
-            cursor: pointer;
+            top: -100px;
+            left: 20px;
+            z-index: 1200;
+            background: white;
+            padding: 12px;
+            color: #006e50;
+            border-radius: 10px
         }
 
-            #admin-menu-backdrop[hidden] {
-                display: none !important;
+            .ac-skip:focus {
+                top: 10px
             }
 
-        #sidebar .nav .nav-link {
-            min-height: 48px;
+        .ac-sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: var(--ac-side);
+            background: #103f35;
+            color: #e0efe8;
+            z-index: 1050;
+            display: flex;
+            flex-direction: column;
+            transition: width .2s ease,transform .2s ease;
+            border-right: 1px solid #ffffff0a
         }
 
-        #sidebar .menu-title {
-            white-space: normal;
-            line-height: 1.45;
-        }
-
-        @@media (min-width: 992px) {
-            #admin-menu-backdrop {
-                display: none !important;
-            }
-        }
-
-        @@media (max-width: 991.98px) {
-            #sidebar.sidebar-offcanvas {
-                position: fixed;
-                top: var(--admin-nav-height, 97px);
-                bottom: 0;
-                height: calc(100dvh - var(--admin-nav-height, 97px));
-                overflow-y: auto;
-                right: auto;
-                left: 0;
-                transform: translateX(-100%);
-                transition: transform .2s ease;
-                z-index: 1041;
-            }
-
-                #sidebar.sidebar-offcanvas.active {
-                    transform: translateX(0);
-                }
-
-            body.admin-menu-open {
-                overflow: hidden;
-            }
-        }
-    </style>
-    <style>
-        body {
-            background: #f4f6fa
-        }
-
-        .navbar.fixed-top {
-            height: 86px;
-            min-height: 86px;
-            background: #fff;
-            border-bottom: 1px solid #e4e9f0;
-            padding: 0;
-            z-index: 1042
-        }
-
-        .navbar .navbar-brand-wrapper {
-            width: 260px !important;
-            height: 86px !important;
-            padding: 0 20px;
-            gap: 15px;
+        .ac-brand {
+            height: var(--ac-top);
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 0 23px;
             flex-shrink: 0;
-            background: #fff
+            color: white !important;
+            text-decoration: none !important;
+            border-bottom: 1px solid #ffffff12
         }
 
-        .navbar .navbar-menu-wrapper {
-            width: calc(100% - 260px) !important;
-            height: 86px !important;
-            padding: 0 28px
+        .ac-brand-symbol {
+            width: 39px;
+            height: 39px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            background: #27ba8b;
+            color: white;
+            flex-shrink: 0;
+            box-shadow: 0 5px 18px #00000012
         }
 
-        .admin-brand {
+            .ac-brand-symbol svg {
+                width: 25px;
+                height: 25px
+            }
+
+        .ac-brand-text {
             font-size: 21px;
+            letter-spacing: -.7px;
             font-weight: 750;
-            color: #223553;
-            text-decoration: none;
             white-space: nowrap
         }
 
-            .admin-brand span {
-                color: #009b72
+            .ac-brand-text b {
+                color: #7ce4b8;
+                font-weight: 750
             }
 
-        .admin-heading small {
+            .ac-brand-text small {
+                display: block;
+                color: #b7d4c7;
+                font-size: 9px;
+                letter-spacing: 2px;
+                font-weight: 500;
+                margin-top: 2px
+            }
+
+        .ac-side-scroll {
+            overflow-y: auto;
+            overflow-x: hidden;
+            flex: 1;
+            padding: 20px 12px;
+            scrollbar-width: thin;
+            scrollbar-color: #52786a transparent
+        }
+
+        .ac-sidebar .nav {
+            padding: 0;
+            margin: 0;
             display: block;
-            color: #718195;
+            list-style: none;
+            background: transparent
+        }
+
+        .ac-nav-label {
+            list-style: none;
+            color: #98bbab;
             font-size: 10px;
-            letter-spacing: 1.3px
+            font-weight: 700;
+            letter-spacing: 1.6px;
+            padding: 17px 13px 9px;
+            white-space: nowrap
         }
 
-        .admin-heading strong {
-            display: block;
-            color: #213553;
-            font-size: 17px;
-            margin-top: 4px
+            .ac-nav-label:first-child {
+                padding-top: 0
+            }
+
+        .ac-nav-item {
+            margin: 3px 0;
+            list-style: none
         }
 
-        .admin-public-link {
-            font-size: 13px;
-            color: #52687c;
-            text-decoration: none
-        }
-
-        .admin-account {
+        .ac-nav-link {
+            position: relative;
             display: flex;
             align-items: center;
-            gap: 9px;
-            border: 1px solid #e4e9f0;
-            border-radius: 10px;
-            background: #f7faf9;
-            color: #243d39;
-            padding: 10px 13px
+            gap: 12px;
+            padding: 11px 13px;
+            min-height: 46px;
+            border-radius: 11px;
+            color: #dcece3 !important;
+            text-decoration: none !important;
+            transition: background .16s,color .16s
         }
 
-            .admin-account .mdi-account-circle {
-                font-size: 23px;
-                color: #009b72
+            .ac-nav-link .menu-icon {
+                margin: 0;
+                width: 23px;
+                flex-shrink: 0;
+                font-size: 21px;
+                line-height: 24px;
+                color: #acd4bf;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center
             }
 
-        .navbar .navbar-toggler {
-            padding: 5px;
-            color: #34465a;
-            font-size: 25px;
-            border: 0;
-            background: none
+            .ac-nav-link .menu-title {
+                font-size: 13px;
+                font-weight: 500;
+                line-height: 1.55;
+                white-space: normal;
+                overflow-wrap: anywhere
+            }
+
+            .ac-nav-link:hover {
+                background: #ffffff0d
+            }
+
+        .ac-nav-item.active > .ac-nav-link {
+            background: #d9f7e8;
+            color: #0a6248 !important;
+            box-shadow: 0 4px 10px #00000007
         }
 
-        .container-scroller > .page-body-wrapper {
-            padding-top: 86px !important;
+        .ac-nav-item.active .menu-icon {
+            color: #008967
+        }
+
+        .ac-nav-item.active > .ac-nav-link:after {
+            content: "";
+            position: absolute;
+            right: 9px;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #02946b
+        }
+
+        .ac-side-foot {
+            padding: 16px 23px;
+            border-top: 1px solid #ffffff12;
+            font-size: 11px;
+            color: #abcbbb;
             display: flex;
-            min-height: 100vh
+            gap: 9px;
+            align-items: center
         }
 
-        .page-body-wrapper > #sidebar {
-            width: 260px;
-            min-width: 260px;
-            flex: 0 0 260px;
-            background: #fff;
-            margin: 0
+            .ac-side-foot .mdi {
+                font-size: 18px;
+                color: #75cfab
+            }
+
+        .ac-topbar {
+            position: fixed;
+            top: 0;
+            left: var(--ac-side);
+            right: 0;
+            height: var(--ac-top);
+            background: #ffffffed;
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--ac-line);
+            z-index: 1040;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            gap: 20px;
+            transition: left .2s ease
         }
 
-        .page-body-wrapper > .main-panel {
-            flex: 1;
-            min-width: 0;
-            width: calc(100% - 260px);
-            min-height: calc(100vh - 86px);
-            margin: 0
-        }
-
-        .main-panel > .content-wrapper {
-            padding: 28px !important;
-            background: #f4f6fa;
-            width: 100%;
+        .ac-top-left, .ac-top-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
             min-width: 0
         }
 
-        .main-panel > .footer {
-            padding: 20px 28px;
-            background: #f4f6fa;
+        .ac-toggle {
+            border: 1px solid #dfe9e3;
+            background: #fff;
+            display: grid;
+            place-items: center;
+            width: 39px;
+            height: 39px;
+            border-radius: 11px;
+            color: #245346;
+            font-size: 23px;
+            cursor: pointer;
+            flex-shrink: 0
+        }
+
+            .ac-toggle:hover {
+                background: #edf7f1
+            }
+
+        .ac-page-name {
+            min-width: 0
+        }
+
+            .ac-page-name small {
+                display: block;
+                font-size: 9px;
+                font-weight: 700;
+                letter-spacing: 1.8px;
+                color: #7f9289;
+                margin-bottom: 4px
+            }
+
+            .ac-page-name strong {
+                display: block;
+                font-size: 17px;
+                font-weight: 650;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                max-width: 480px;
+                color: #173e34
+            }
+
+        .ac-public {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #416559 !important;
             font-size: 12px;
-            color: #768397
+            text-decoration: none !important;
+            white-space: nowrap
         }
 
-        #sidebar > .nav {
-            margin-top: 18px;
-            padding-bottom: 25px
-        }
-
-        #sidebar .nav-item .nav-link {
-            padding: 14px 22px;
-            min-height: 48px;
-            border-radius: 0 24px 24px 0;
-            margin-right: 12px
-        }
-
-        #sidebar .menu-title {
-            font-size: 13px
-        }
-
-        #sidebar .nav-item.active > .nav-link {
-            background: #e9f7f1;
-            color: #008260
-        }
-
-            #sidebar .nav-item.active > .nav-link .menu-icon {
-                color: #008260
-            }
-
-        @@media(min-width:992px) {
-            body.sidebar-icon-only .page-body-wrapper > #sidebar {
-                width: 78px;
-                min-width: 78px;
-                flex-basis: 78px
-            }
-
-            body.sidebar-icon-only .page-body-wrapper > .main-panel {
-                width: calc(100% - 78px)
-            }
-
-            body.sidebar-icon-only #sidebar .menu-title {
-                display: none !important
-            }
-
-            body.sidebar-icon-only #sidebar .nav-link {
-                justify-content: center;
-                padding: 15px 0;
-                margin-right: 0
-            }
-
-            body.sidebar-icon-only #sidebar .menu-icon {
-                margin: 0 !important
-            }
-
-            body.sidebar-icon-only .navbar .navbar-brand-wrapper {
-                width: 260px !important
-            }
-        }
-
-        @@media(max-width:991.98px) {
-            .navbar .navbar-brand-wrapper {
-                width: 220px !important;
-                padding: 0 14px
-            }
-
-            .navbar .navbar-menu-wrapper {
-                width: calc(100% - 220px) !important;
-                padding: 0 15px
-            }
-
-            .admin-heading {
-                display: none
-            }
-
-            .navbar .navbar-menu-wrapper {
-                justify-content: flex-end !important
-            }
-
-            .page-body-wrapper > .main-panel {
-                width: 100% !important
-            }
-
-            .main-panel > .content-wrapper {
-                padding: 20px !important
-            }
-
-            #sidebar.sidebar-offcanvas {
-                width: 260px !important;
-                min-width: 260px !important
-            }
-        }
-
-        @@media(max-width:600px) {
-            .navbar .navbar-brand-wrapper {
-                width: auto !important;
-                gap: 8px;
-                padding: 0 10px
-            }
-
-            .navbar .navbar-menu-wrapper {
-                flex: 1;
-                width: auto !important;
-                padding: 0 10px
-            }
-
-            .admin-brand {
+            .ac-public .mdi {
                 font-size: 17px
             }
 
-            .admin-account {
-                padding: 7px
+        .ac-account {
+            position: relative
+        }
+
+            .ac-account summary {
+                display: flex;
+                gap: 11px;
+                align-items: center;
+                list-style: none;
+                cursor: pointer;
+                border-left: 1px solid var(--ac-line);
+                padding-left: 19px
             }
 
-                .admin-account > span, .admin-public-link {
+                .ac-account summary::-webkit-details-marker {
                     display: none
                 }
 
-            .main-panel > .content-wrapper {
-                padding: 14px !important
+        .ac-account-avatar {
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #e0f4e9;
+            color: #087a57;
+            font-size: 21px
+        }
+
+        .ac-account-name {
+            max-width: 180px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-weight: 650;
+            font-size: 12px;
+            color: #254c3f
+        }
+
+            .ac-account-name small {
+                display: block;
+                color: #85958d;
+                font-size: 10px;
+                font-weight: 400;
+                margin-top: 3px
+            }
+
+        .ac-account-arrow {
+            color: #6d8176
+        }
+
+        .ac-account[open] .ac-account-arrow {
+            transform: rotate(180deg)
+        }
+
+        .ac-account-popover {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 18px);
+            width: 280px;
+            max-width: calc(100vw - 30px);
+            padding: 18px;
+            background: #fff;
+            border: 1px solid var(--ac-line);
+            border-radius: 15px;
+            box-shadow: 0 15px 50px #183e341c
+        }
+
+            .ac-account-popover strong {
+                display: block;
+                color: #214c3d;
+                font-size: 14px
+            }
+
+            .ac-account-popover p {
+                font-size: 12px;
+                color: #708378;
+                margin: 5px 0 15px;
+                overflow-wrap: anywhere
+            }
+
+        .ac-logout {
+            border: 0;
+            border-radius: 8px;
+            width: 100%;
+            text-align: left;
+            background: #fff1ef;
+            color: #b33e39;
+            padding: 11px 12px;
+            font: inherit;
+            cursor: pointer
+        }
+
+        .ac-account-popover form {
+            margin: 0
+        }
+
+        .ac-main {
+            margin-left: var(--ac-side);
+            padding-top: var(--ac-top);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: margin-left .2s ease;
+            min-width: 0
+        }
+
+            .ac-main > .content-wrapper {
+                background: transparent;
+                padding: 28px 30px !important;
+                flex: 1;
+                min-width: 0;
+                width: 100%;
+                max-width: 1720px;
+                margin: 0 auto
+            }
+
+        .ac-footer {
+            margin: 0 30px;
+            padding: 18px 0;
+            border-top: 1px solid #e0e8e3;
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            color: #87958d;
+            font-size: 11px
+        }
+
+            .ac-footer span:last-child {
+                color: #738f7e
+            }
+
+        #admin-menu-backdrop {
+            position: fixed;
+            inset: 0;
+            background: #102c2466;
+            backdrop-filter: blur(2px);
+            border: 0;
+            z-index: 1045
+        }
+
+            #admin-menu-backdrop[hidden] {
+                display: none !important
+            }
+
+        @@media(min-width:992px) {
+            body.ac-admin.ac-collapsed {
+                --ac-side: 78px
+            }
+
+            .ac-collapsed .ac-brand {
+                padding: 0;
+                justify-content: center
+            }
+
+            .ac-collapsed .ac-brand-text, .ac-collapsed .ac-nav-label, .ac-collapsed .menu-title, .ac-collapsed .ac-side-foot {
+                display: none
+            }
+
+            .ac-collapsed .ac-side-scroll {
+                padding: 20px 9px
+            }
+
+            .ac-collapsed .ac-nav-link {
+                padding: 12px;
+                justify-content: center
+            }
+
+                .ac-collapsed .ac-nav-link:after {
+                    display: none
+                }
+
+            .ac-collapsed .ac-nav-item {
+                margin: 6px 0
+            }
+        }
+
+        @@media(max-width:1199px) {
+            .ac-topbar {
+                padding: 0 22px
+            }
+
+            .ac-main > .content-wrapper {
+                padding: 24px !important
+            }
+
+            .ac-page-name strong {
+                max-width: 310px
+            }
+        }
+
+        @@media(max-width:991px) {
+            :root {
+                --ac-top: 72px
+            }
+
+            .ac-sidebar {
+                transform: translateX(-100%);
+                width: 268px
+            }
+
+                .ac-sidebar.active {
+                    transform: translateX(0)
+                }
+
+            .ac-topbar {
+                left: 0;
+                padding: 0 20px
+            }
+
+            .ac-main {
+                margin-left: 0
+            }
+
+                .ac-main > .content-wrapper {
+                    padding: 22px 20px !important
+                }
+
+            .ac-footer {
+                margin: 0 20px
+            }
+
+            .ac-admin.ac-mobile-open {
+                overflow: hidden
+            }
+
+            .ac-page-name strong {
+                max-width: 40vw
+            }
+        }
+
+        @@media(max-width:575px) {
+            .ac-public, .ac-account-name, .ac-account-arrow, .ac-page-name small {
+                display: none
+            }
+
+            .ac-topbar {
+                padding: 0 15px;
+                gap: 12px
+            }
+
+            .ac-top-left {
+                gap: 12px
+            }
+
+            .ac-page-name strong {
+                font-size: 15px;
+                max-width: 57vw
+            }
+
+            .ac-account summary {
+                padding-left: 0;
+                border: 0
+            }
+
+            .ac-main > .content-wrapper {
+                padding: 18px 14px !important
+            }
+
+            .ac-footer {
+                margin: 0 14px;
+                flex-direction: column;
+                gap: 5px
+            }
+
+            .ac-account-popover {
+                top: calc(100% + 17px)
+            }
+        }
+
+        @@media(prefers-reduced-motion:reduce) {
+            .ac-admin * {
+                transition: none !important;
+                scroll-behavior: auto !important
             }
         }
     </style>
     @await RenderSectionAsync("Styles", required: false)
 </head>
-<body>
-    <div class="container-scroller">
-        <!-- partial:partials/_navbar.html -->
-        <nav class="navbar default-layout fixed-top d-flex flex-row align-items-center" aria-label="Thanh công cụ quản trị">
-            <div class="navbar-brand-wrapper d-flex align-items-center">
-                <button class="navbar-toggler" type="button" data-admin-menu aria-controls="sidebar" aria-expanded="true" aria-label="Đóng hoặc mở menu"><span class="mdi mdi-menu" aria-hidden="true"></span></button>
-                <a class="admin-brand" href="@Url.Content("~/Admin")">Alumni<span>Connect</span></a>
-            </div>
-            <div class="navbar-menu-wrapper d-flex align-items-center justify-content-between">
-                <div class="admin-heading"><small>KHU VỰC QUẢN TRỊ</small><strong>@ViewData["Title"]</strong></div>
-                <div class="d-flex align-items-center gap-3">
-                    <a class="admin-public-link" href="@Url.Content("~/")">Về website ↗</a>
-                    <div class="dropdown user-dropdown">
-                        <button class="admin-account" id="UserDropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="mdi mdi-account-circle" aria-hidden="true"></i><span>@(User.Identity?.Name ?? "Quản trị viên")</span><i class="mdi mdi-chevron-down" aria-hidden="true"></i></button>
-                        <div class="dropdown-menu dropdown-menu-end navbar-dropdown" aria-labelledby="UserDropdown">
-                            <div class="dropdown-header"><strong>@(User.Identity?.Name)</strong><p class="mb-0">@(User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value)</p></div>
-                            <form method="post" action="@Url.Action("Logout", "Account", new { area = "" })" class="m-0">@Html.AntiForgeryToken()<button type="submit" class="dropdown-item text-danger">Đăng xuất</button></form>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </nav>
-        <div class="container-fluid page-body-wrapper">
-            <nav class="sidebar sidebar-offcanvas" id="sidebar" aria-label="Menu quản trị">
-                <ul class="nav">
-                    <li class="nav-item">
-                        <a class="nav-link" href="@Url.Content("~/Admin")" title="Trang chủ">
-                            <i class="mdi mdi-home menu-icon" aria-hidden="true"></i>
-                            <span class="menu-title">Trang chủ</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="@Url.Content("~/Admin/Statistics")" title="Thống kê">
-                            <i class="mdi mdi-chart-bar menu-icon" aria-hidden="true"></i>
-                            <span class="menu-title">Thống kê</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="@(Url.RouteUrl("AdminUsers") ?? Url.Content("~/Admin/Users"))" title="Người dùng">
-                            <i class="mdi mdi-account-multiple menu-icon" aria-hidden="true"></i>
-                            <span class="menu-title">Người dùng</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="@Url.Action("Index", "AlumniProfiles", new { area = "Admin" })" title="Hồ sơ sinh viên / cựu sinh viên">
-                            <i class="mdi mdi-account-card-details menu-icon" aria-hidden="true"></i>
-                            <span class="menu-title">Hồ sơ sinh viên / cựu sinh viên</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="@(Url.RouteUrl("AdminCompanies") ?? Url.Content("~/Admin/Companies"))" title="Doanh nghiệp">
-                            <i class="mdi mdi-domain menu-icon" aria-hidden="true"></i>
-                            <span class="menu-title">Doanh nghiệp</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="@Url.Action("Index", "JobCategories", new { area = "Admin" })" title="Ngành nghề">
-                            <i class="mdi mdi-format-list-bulleted menu-icon" aria-hidden="true"></i>
-                            <span class="menu-title">Ngành nghề</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="@(Url.RouteUrl("AdminJobPosts") ?? Url.Content("~/Admin/JobPosts"))" title="Tin tuyển dụng">
-                            <i class="mdi mdi-briefcase menu-icon" aria-hidden="true"></i>
-                            <span class="menu-title">Tin tuyển dụng</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="@Url.Action("Index", "Applications", new { area = "Admin" })" title="Đơn ứng tuyển">
-                            <i class="mdi mdi-file-document menu-icon" aria-hidden="true"></i>
-                            <span class="menu-title">Đơn ứng tuyển</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="@Url.Action("Index", "MentorProfiles", new { area = "Admin" })" title="Hồ sơ cố vấn">
-                            <i class="mdi mdi-account-star menu-icon" aria-hidden="true"></i>
-                            <span class="menu-title">Hồ sơ cố vấn</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="@Url.Action("Index", "MentorMessages", new { area = "Admin" })" title="Tin nhắn tư vấn">
-                            <i class="mdi mdi-message-text menu-icon" aria-hidden="true"></i>
-                            <span class="menu-title">Tin nhắn tư vấn</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="@Url.Action("Index", "Events", new { area = "Admin" })" title="Sự kiện">
-                            <i class="mdi mdi-calendar menu-icon" aria-hidden="true"></i>
-                            <span class="menu-title">Sự kiện</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           href="@Url.Action("Index", "EmploymentSurveys",
-                                                                                                     new { area = "Admin" })">
-                            <i class="mdi mdi-clipboard-text menu-icon"
-                               aria-hidden="true"></i>
-
-                            <span class="menu-title">Khảo sát việc làm</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="@Url.Action("Index", "Menus", new { area = "Admin" })" title="Quản lý menu">
-                            <i class="mdi mdi-menu menu-icon" aria-hidden="true"></i>
-                            <span class="menu-title">Quản lý menu</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="@Url.Action("Index", "JobReports", new { area = "Admin" })" title="Báo cáo vi phạm">
-                            <i class="mdi mdi-flag menu-icon" aria-hidden="true"></i>
-                            <span class="menu-title">Báo cáo vi phạm</span>
-                        </a>
-                    </li>
-                </ul>
-            </nav>
-            <button type="button" id="admin-menu-backdrop" aria-label="Đóng menu" hidden></button>
-            <div class="main-panel">
-                <div class="content-wrapper">
-                    @RenderBody()
-                </div>
-                <footer class="footer">AlumniJobConnect · Quản trị hệ thống · © @DateTime.Now.Year</footer>
-            </div>
+<body class="ac-admin">
+    <a class="ac-skip" href="#admin-content">Đến nội dung chính</a>
+    <aside class="ac-sidebar" id="sidebar" aria-label="Menu quản trị">
+        <a class="ac-brand" href="@Url.Content("~/Admin")" aria-label="AlumniConnect – Trang quản trị">
+            <span class="ac-brand-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5-10-5Z" /><path d="M6 11v6c4 3 8 3 12 0v-6M22 9v7" /></svg></span>
+            <span class="ac-brand-text">Alumni<b>Connect</b><small>ADMIN WORKSPACE</small></span>
+        </a>
+        <div class="ac-side-scroll">
+            <ul class="nav">
+                <li class="ac-nav-label">TỔNG QUAN</li>
+                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Trang chủ" href="@Url.Content("~/Admin")" title="Trang chủ"> <i class="mdi mdi-home menu-icon" aria-hidden="true"></i> <span class="menu-title">Trang chủ</span> </a> </li>
+                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Thống kê" href="@Url.Content("~/Admin/Statistics")" title="Thống kê"> <i class="mdi mdi-chart-bar menu-icon" aria-hidden="true"></i> <span class="menu-title">Thống kê</span> </a> </li>
+                <li class="ac-nav-label">CỘNG ĐỒNG</li>
+                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Người dùng" href="@(Url.RouteUrl("AdminUsers") ?? Url.Content("~/Admin/Users"))" title="Người dùng"> <i class="mdi mdi-account-multiple menu-icon" aria-hidden="true"></i> <span class="menu-title">Người dùng</span> </a> </li>
+                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Hồ sơ sinh viên / cựu sinh viên" href="@Url.Action("Index", "AlumniProfiles", new { area = "Admin" })" title="Hồ sơ sinh viên / cựu sinh viên"> <i class="mdi mdi-account-card-details menu-icon" aria-hidden="true"></i> <span class="menu-title">Hồ sơ sinh viên / cựu sinh viên</span> </a> </li>
+                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Xác minh tốt nghiệp" title="Xác minh tốt nghiệp" href="@Url.Action("Index", "GraduationVerifications", new { area = "Admin" })"> <i class="mdi mdi-school menu-icon" aria-hidden="true"></i> <span class="menu-title">Xác minh tốt nghiệp</span> </a> </li>
+                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Hồ sơ cố vấn" href="@Url.Action("Index", "MentorProfiles", new { area = "Admin" })" title="Hồ sơ cố vấn"> <i class="mdi mdi-account-star menu-icon" aria-hidden="true"></i> <span class="menu-title">Hồ sơ cố vấn</span> </a> </li>
+                <li class="ac-nav-label">TUYỂN DỤNG</li>
+                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Doanh nghiệp" href="@(Url.RouteUrl("AdminCompanies") ?? Url.Content("~/Admin/Companies"))" title="Doanh nghiệp"> <i class="mdi mdi-domain menu-icon" aria-hidden="true"></i> <span class="menu-title">Doanh nghiệp</span> </a> </li>
+                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Ngành nghề" href="@Url.Action("Index", "JobCategories", new { area = "Admin" })" title="Ngành nghề"> <i class="mdi mdi-format-list-bulleted menu-icon" aria-hidden="true"></i> <span class="menu-title">Ngành nghề</span> </a> </li>
+                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Tin tuyển dụng" href="@(Url.RouteUrl("AdminJobPosts") ?? Url.Content("~/Admin/JobPosts"))" title="Tin tuyển dụng"> <i class="mdi mdi-briefcase menu-icon" aria-hidden="true"></i> <span class="menu-title">Tin tuyển dụng</span> </a> </li>
+                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Đơn ứng tuyển" href="@Url.Action("Index", "Applications", new { area = "Admin" })" title="Đơn ứng tuyển"> <i class="mdi mdi-file-document menu-icon" aria-hidden="true"></i> <span class="menu-title">Đơn ứng tuyển</span> </a> </li>
+                <li class="ac-nav-label">KẾT NỐI & QUẢN LÝ</li>
+                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Tin nhắn tư vấn" href="@Url.Action("Index", "MentorMessages", new { area = "Admin" })" title="Tin nhắn tư vấn"> <i class="mdi mdi-message-text menu-icon" aria-hidden="true"></i> <span class="menu-title">Tin nhắn tư vấn</span> </a> </li>
+                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Sự kiện" href="@Url.Action("Index", "Events", new { area = "Admin" })" title="Sự kiện"> <i class="mdi mdi-calendar menu-icon" aria-hidden="true"></i> <span class="menu-title">Sự kiện</span> </a> </li>
+                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Khảo sát việc làm" title="Khảo sát việc làm" href="@Url.Action("Index", "EmploymentSurveys", new { area = "Admin" })"> <i class="mdi mdi-clipboard-text menu-icon" aria-hidden="true"></i> <span class="menu-title">Khảo sát việc làm</span> </a> </li>
+                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Báo cáo vi phạm" href="@Url.Action("Index", "JobReports", new { area = "Admin" })" title="Báo cáo vi phạm"> <i class="mdi mdi-flag menu-icon" aria-hidden="true"></i> <span class="menu-title">Báo cáo vi phạm</span> </a> </li>
+                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Quản lý menu" href="@Url.Action("Index", "Menus", new { area = "Admin" })" title="Quản lý menu"> <i class="mdi mdi-menu menu-icon" aria-hidden="true"></i> <span class="menu-title">Quản lý menu</span> </a> </li>
+            </ul>
         </div>
-    </div>
-    <!-- container-scroller -->
-    <!-- plugins:~/admin/assets/js -->
+        <div class="ac-side-foot"><i class="mdi mdi-shield-check" aria-hidden="true"></i><span>Không gian quản trị hệ thống</span></div>
+    </aside>
+    <header class="ac-topbar">
+        <div class="ac-top-left">
+            <button class="ac-toggle" type="button" data-admin-menu aria-controls="sidebar" aria-expanded="true" aria-label="Đóng hoặc mở menu"><i class="mdi mdi-menu" aria-hidden="true"></i></button>
+            <div class="ac-page-name"><small>KHU VỰC QUẢN TRỊ</small><strong>@ViewData["Title"]</strong></div>
+        </div>
+        <div class="ac-top-right">
+            <a class="ac-public" href="@Url.Content("~/")"><i class="mdi mdi-open-in-new" aria-hidden="true"></i>Về website</a>
+            <details class="ac-account">
+                <summary aria-label="Menu tài khoản quản trị">
+                    <span class="ac-account-avatar"><i class="mdi mdi-account-outline" aria-hidden="true"></i></span>
+                    <span class="ac-account-name">@(User.Identity?.Name ?? "Quản trị viên")<small>Quản trị viên</small></span>
+                    <i class="mdi mdi-chevron-down ac-account-arrow" aria-hidden="true"></i>
+                </summary>
+                <div class="ac-account-popover">
+                    <strong>@(User.Identity?.Name ?? "Quản trị viên")</strong>
+                    <p>@(User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value)</p>
+                    <form method="post" action="@Url.Action("Logout", "Account", new { area = "" })" asp-antiforgery="false">
+                        @Html.AntiForgeryToken()
+                        <button class="ac-logout" type="submit"><i class="mdi mdi-logout" aria-hidden="true"></i> Đăng xuất</button>
+                    </form>
+                </div>
+            </details>
+        </div>
+    </header>
+    <button type="button" id="admin-menu-backdrop" aria-label="Đóng menu" hidden></button>
+    <main class="ac-main" id="admin-content" tabindex="-1">
+        <div class="content-wrapper">@RenderBody()</div>
+        <footer class="ac-footer"><span>© @DateTime.Now.Year AlumniJobConnect</span><span>Kết nối cựu sinh viên · Doanh nghiệp · Việc làm</span></footer>
+    </main>
     <script src="~/admin/assets/vendors/js/vendor.bundle.base.js"></script>
-    <!-- endinject -->
-    <!-- Plugin ~/admin/assets/js for this page -->
     <script src="~/admin/assets/vendors/chart.js/Chart.min.js"></script>
     <script src="~/admin/assets/vendors/bootstrap-datepicker/bootstrap-datepicker.min.js"></script>
     <script src="~/admin/assets/vendors/progressbar.js/progressbar.min.js"></script>
-
-    <!-- End plugin ~/admin/assets/js for this page -->
-    <!-- inject:~/admin/assets/js -->
-    <script src="~/admin/assets/js/off-canvas.js"></script>
-    <script src="~/admin/assets/js/hoverable-collapse.js"></script>
-    <script src="~/admin/assets/js/template.js"></script>
-    <!-- endinject -->
-    <!-- Custom ~/admin/assets/js for this page-->
-    <!-- End custom ~/admin/assets/js for this page-->
     <script>
-        // These buttons are owned here, so template handlers do not toggle twice.
         (() => {
             const sidebar = document.getElementById('sidebar');
             const backdrop = document.getElementById('admin-menu-backdrop');
             const buttons = document.querySelectorAll('[data-admin-menu]');
             const desktop = window.matchMedia('(min-width: 992px)');
+            const account = document.querySelector('.ac-account');
             if (!sidebar || !backdrop) return;
             function sync() {
-                const opened = desktop.matches
-                    ? !document.body.classList.contains('sidebar-icon-only')
-                    : sidebar.classList.contains('active');
+                const opened = desktop.matches ? !document.body.classList.contains('ac-collapsed') : sidebar.classList.contains('active');
                 buttons.forEach(button => button.setAttribute('aria-expanded', String(opened)));
                 backdrop.hidden = desktop.matches || !opened;
-                document.body.classList.toggle('admin-menu-open', !desktop.matches && opened);
-                const navbar = document.querySelector('.navbar.fixed-top');
-                if (navbar) document.documentElement.style.setProperty('--admin-nav-height', navbar.getBoundingClientRect().height + 'px');
+                document.body.classList.toggle('ac-mobile-open', !desktop.matches && opened);
+                if (desktop.matches) sidebar.removeAttribute('inert');
+                else sidebar.toggleAttribute('inert', !opened);
             }
-            function closeMobile(returnFocus = false) {
-                sidebar.classList.remove('active');
-                sync();
-                if (returnFocus) Array.from(buttons).find(b => b.getClientRects().length)?.focus();
+            function closeMobile(focus = false) {
+                sidebar.classList.remove('active'); sync();
+                if (focus) buttons[0]?.focus();
             }
             buttons.forEach(button => button.addEventListener('click', () => {
-                if (desktop.matches) document.body.classList.toggle('sidebar-icon-only');
+                if (desktop.matches) document.body.classList.toggle('ac-collapsed');
                 else sidebar.classList.toggle('active');
                 sync();
             }));
             backdrop.addEventListener('click', () => closeMobile(true));
             document.addEventListener('keydown', event => {
-                if (event.key === 'Escape' && !desktop.matches && sidebar.classList.contains('active')) closeMobile(true);
+                if (event.key === 'Escape') { if (!desktop.matches) closeMobile(true); if (account) account.open = false; }
             });
-            sidebar.querySelectorAll('a.nav-link').forEach(link => {
-                const url = new URL(link.href, window.location.href);
-                if (url.pathname.replace(/\/$/, '').toLowerCase() === window.location.pathname.replace(/\/$/, '').toLowerCase()) {
-                    link.parentElement.classList.add('active');
-                    link.setAttribute('aria-current', 'page');
-                }
+            document.addEventListener('click', event => { if (account && !account.contains(event.target)) account.open = false; });
+            const normalize = path => path.replace(/\/+$/, '').toLowerCase();
+            const current = normalize(window.location.pathname);
+            let best = null, bestLength = -1;
+            sidebar.querySelectorAll('a.ac-nav-link').forEach(link => {
+                const target = normalize(new URL(link.href, window.location.href).pathname);
+                const home = normalize('@Url.Content("~/Admin")');
+                const match = current === target || (target !== home && current.startsWith(target + '/')) ||
+                    (target === home && (current === home + '/home/index' || current === home + '/home'));
+                if (match && target.length > bestLength) { best = link; bestLength = target.length; }
                 link.addEventListener('click', () => { if (!desktop.matches) closeMobile(); });
             });
-            window.addEventListener('resize', () => {
-                if (desktop.matches) sidebar.classList.remove('active');
-                sync();
-            });
+            if (best) { best.parentElement.classList.add('active'); best.setAttribute('aria-current', 'page'); }
+            window.addEventListener('resize', () => { if (desktop.matches) sidebar.classList.remove('active'); sync(); });
             sync();
         })();
     </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
-
 </html>
-

@@ -8,7 +8,7 @@
     var totalJobPosts = Convert.ToInt32(ViewBag.TotalJobPosts);
     var pendingJobPosts = Convert.ToInt32(ViewBag.PendingJobPosts);
     var nonPendingJobs = Math.Max(totalJobPosts - pendingJobPosts, 0);
-    var pendingPercent = totalJobPosts == 0 ? 0 : (int)Math.Round(pendingJobPosts * 100.0 / totalJobPosts);
+    var pendingPercent = totalJobPosts == 0 ? 0 : Math.Clamp((int)Math.Round(pendingJobPosts * 100.0 / totalJobPosts), 0, 100);
 
     var jobPostsUrl = Url.RouteUrl("AdminJobPosts") ?? Url.Content("~/Admin/JobPosts");
     var pendingUrl = Url.RouteUrl("AdminJobPosts", new { status = "Pending" }) ?? Url.Content("~/Admin/JobPosts?status=Pending");
@@ -16,6 +16,10 @@
     var companiesUrl = Url.RouteUrl("AdminCompanies") ?? Url.Content("~/Admin/Companies");
     var createUserUrl = Url.RouteUrl("AdminCreateUser") ?? Url.Content("~/Admin/Users/Create");
 
+    var graduationUrl = Url.Action("Index", "GraduationVerifications", new { area = "Admin" }) ?? Url.Content("~/Admin/GraduationVerifications");
+    var surveyUrl = Url.Action("Index", "EmploymentSurveys", new { area = "Admin" }) ?? Url.Content("~/Admin/EmploymentSurveys");
+    var statisticsUrl = Url.Content("~/Admin/Statistics");
+    var today = DateTime.UtcNow.AddHours(7);
     var stats = new[]
     {
         new { Label = "Tổng số tài khoản", Count = totalUsers, Url = usersUrl, Icon = "mdi-account-multiple-outline", Tone = "tone-primary" },
@@ -26,252 +30,721 @@
 }
 
 <style>
-    .admin-dash .hero {
-        background: linear-gradient(135deg, #0d6efd 0%, #4f46e5 100%);
-        color: #fff;
-        border-radius: 1rem;
+
+    .ad-home {
+        --ad-green: #008965;
+        --ad-ink: #173e33;
+        --ad-muted: #6c8176;
+        color: var(--ad-ink)
     }
 
-    .admin-dash .stat-card,
-    .admin-dash .panel-card {
-        border-radius: 1rem;
-    }
-
-    .admin-dash .stat-card {
-        transition: transform .15s ease, box-shadow .15s ease;
-    }
-
-        .admin-dash .stat-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 .75rem 1.5rem rgba(16, 24, 40, .12) !important;
+        .ad-home a {
+            text-decoration: none
         }
 
-    .admin-dash .stat-icon {
-        width: 52px;
-        height: 52px;
-        border-radius: 14px;
-        font-size: 1.6rem;
-    }
-
-    .admin-dash .tone-primary {
-        background: #dbeafe;
-        color: #1d4ed8;
-    }
-
-    .admin-dash .tone-info {
-        background: #cffafe;
-        color: #0e7490;
-    }
-
-    .admin-dash .tone-success {
-        background: #dcfce7;
-        color: #15803d;
-    }
-
-    .admin-dash .tone-warning {
-        background: #fef3c7;
-        color: #b45309;
-    }
-
-    .admin-dash .quick-link {
-        border: 1px solid #e5e7eb;
-        border-radius: .75rem;
-        padding: .9rem 1rem;
-        display: flex;
-        align-items: center;
-        gap: .85rem;
-        color: inherit;
-        text-decoration: none;
-        transition: background .15s ease, border-color .15s ease;
-    }
-
-        .admin-dash .quick-link:hover {
-            background: #f8fafc;
-            border-color: #cbd5e1;
-            color: inherit;
+        .ad-home h1, .ad-home h2, .ad-home p {
+            margin: 0
         }
 
-        .admin-dash .quick-link .qi {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
-            font-size: 1.3rem;
+        .ad-home .ad-topline {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 19px
         }
-</style>
 
-<style>
-    .admin-dash .hero h1, .admin-dash .hero p {
-        color: #fff
-    }
+        .ad-home .ad-kicker {
+            font-size: 11px;
+            letter-spacing: 1.8px;
+            color: #789083;
+            font-weight: 700
+        }
 
-    .admin-dash .hero .btn-outline-light {
-        color: #fff !important;
-        border-color: rgba(255,255,255,.8)
-    }
-
-        .admin-dash .hero .btn-outline-light:hover {
+        .ad-home .ad-date {
+            display: flex;
+            gap: 7px;
+            align-items: center;
+            font-size: 12px;
+            color: #647c6e;
             background: #fff;
-            color: #2645b8 !important
+            border: 1px solid #dfe8e2;
+            padding: 7px 11px;
+            border-radius: 8px
         }
 
-    .admin-dash .hero .btn-light {
-        color: #203b59 !important
-    }
+        .ad-home .ad-hero {
+            position: relative;
+            overflow: hidden;
+            border-radius: 23px;
+            background: linear-gradient(115deg,#0c493b 0%,#007b5a 65%,#13966b 100%);
+            padding: 30px 34px;
+            display: grid;
+            grid-template-columns: minmax(0,1fr) 185px;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 23px;
+            box-shadow: 0 12px 25px #0c594612;
+            color: #fff
+        }
 
-    .admin-dash .stat-card .card-body {
-        min-height: 140px
-    }
+            .ad-home .ad-hero:before {
+                content: "";
+                position: absolute;
+                width: 330px;
+                height: 330px;
+                border: 1px solid #ffffff12;
+                border-radius: 50%;
+                right: -50px;
+                top: -160px
+            }
 
-    .admin-dash .quick-link span {
-        min-width: 0
-    }
+            .ad-home .ad-hero:after {
+                content: "";
+                position: absolute;
+                width: 400px;
+                height: 400px;
+                border: 1px solid #ffffff12;
+                border-radius: 50%;
+                right: -120px;
+                bottom: -280px
+            }
 
-    .admin-dash .hero {
-        margin-top: 0
+        .ad-home .ad-hero-copy {
+            position: relative;
+            z-index: 1
+        }
+
+        .ad-home .ad-hero-label {
+            display: inline-flex;
+            gap: 7px;
+            align-items: center;
+            background: #ffffff16;
+            border: 1px solid #ffffff25;
+            padding: 5px 10px;
+            border-radius: 30px;
+            color: #c2f7dd;
+            font-size: 11px;
+            letter-spacing: .7px;
+            margin-bottom: 13px
+        }
+
+        .ad-home .ad-hero h1 {
+            font-size: 31px;
+            line-height: 1.25;
+            letter-spacing: -1px;
+            font-weight: 750;
+            color: white;
+            margin-bottom: 10px
+        }
+
+        .ad-home .ad-hero p {
+            font-size: 13px;
+            line-height: 1.8;
+            color: #d7ece0;
+            max-width: 540px
+        }
+
+        .ad-home .ad-hero-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 22px
+        }
+
+        .ad-home .ad-btn {
+            border: 1px solid #d9e5de;
+            background: white;
+            color: #1b5d43;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 14px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 650;
+            min-height: 38px;
+            transition: background .15s,transform .15s
+        }
+
+            .ad-home .ad-btn:hover {
+                background: #edf7f1;
+                transform: translateY(-1px)
+            }
+
+        .ad-home .ad-btn-ghost {
+            background: #ffffff0c;
+            color: white;
+            border-color: #ffffff40
+        }
+
+            .ad-home .ad-btn-ghost:hover {
+                background: #ffffff1a;
+                color: white
+            }
+
+        .ad-home .ad-hero-art {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            place-items: center;
+            width: 150px;
+            height: 150px;
+            justify-self: center
+        }
+
+        .ad-home .ad-orbit {
+            position: absolute;
+            inset: 0;
+            border: 1px dashed #a3eac150;
+            border-radius: 50%;
+            transform: rotate(-15deg)
+        }
+
+            .ad-home .ad-orbit:after, .ad-home .ad-orbit:before {
+                content: "";
+                position: absolute;
+                width: 13px;
+                height: 13px;
+                background: #a9edc6;
+                border: 3px solid #1e986d;
+                border-radius: 50%;
+                top: 13px;
+                left: 16px
+            }
+
+            .ad-home .ad-orbit:after {
+                left: auto;
+                top: auto;
+                right: 12px;
+                bottom: 18px
+            }
+
+        .ad-home .ad-art-center {
+            display: grid;
+            place-items: center;
+            width: 96px;
+            height: 96px;
+            border-radius: 28px;
+            transform: rotate(-8deg);
+            background: linear-gradient(140deg,#ffffff30,#ffffff0c);
+            box-shadow: 0 20px 35px #002e2825;
+            backdrop-filter: blur(6px);
+            border: 1px solid #ffffff38
+        }
+
+            .ad-home .ad-art-center svg {
+                width: 59px;
+                height: 59px;
+                color: #daffe9;
+                transform: rotate(8deg)
+            }
+
+        .ad-home .ad-art-caption {
+            position: absolute;
+            bottom: -9px;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: #c1edd4;
+            background: #167f5b;
+            padding: 4px 9px;
+            border-radius: 5px
+        }
+
+        .ad-home .ad-stats {
+            display: grid;
+            grid-template-columns: repeat(4,minmax(0,1fr));
+            gap: 16px;
+            margin-bottom: 23px
+        }
+
+        .ad-home .ad-stat {
+            display: block;
+            padding: 19px 20px 15px;
+            background: white;
+            border: 1px solid #e0e9e3;
+            border-radius: 16px;
+            transition: transform .18s,box-shadow .18s;
+            color: var(--ad-ink);
+            box-shadow: 0 3px 10px #133c2e03
+        }
+
+            .ad-home .ad-stat:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 12px 25px #173d3410
+            }
+
+        .ad-home .ad-stat-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            align-items: center
+        }
+
+        .ad-home .ad-stat-label {
+            font-size: 12px;
+            color: #688173;
+            font-weight: 550
+        }
+
+        .ad-home .ad-icon {
+            width: 35px;
+            height: 35px;
+            display: inline-grid;
+            place-items: center;
+            border-radius: 11px;
+            font-size: 21px;
+            flex-shrink: 0
+        }
+
+        .ad-home .tone-primary {
+            background: #e8efff;
+            color: #4b6fc0
+        }
+
+        .ad-home .tone-info {
+            background: #e2f4f8;
+            color: #14869f
+        }
+
+        .ad-home .tone-success {
+            background: #e1f5e8;
+            color: #13835a
+        }
+
+        .ad-home .tone-warning {
+            background: #fff2d9;
+            color: #b67a17
+        }
+
+        .ad-home .ad-stat-count {
+            font-size: 33px;
+            font-weight: 750;
+            line-height: 1.2;
+            letter-spacing: -1px;
+            margin: 12px 0 15px
+        }
+
+        .ad-home .ad-stat-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 11px;
+            border-top: 1px solid #edf1ed;
+            color: #84968a;
+            font-size: 11px
+        }
+
+            .ad-home .ad-stat-bottom .mdi {
+                font-size: 15px;
+                color: #489979
+            }
+
+        .ad-home .ad-body-grid {
+            display: grid;
+            grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+            gap: 21px
+        }
+
+        .ad-home .ad-panel {
+            border: 1px solid #e0e9e3;
+            background: white;
+            border-radius: 18px;
+            padding: 23px;
+            min-width: 0
+        }
+
+        .ad-home .ad-panel-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 22px
+        }
+
+        .ad-home h2 {
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: -.2px;
+            color: var(--ad-ink)
+        }
+
+        .ad-home .ad-panel-head p {
+            font-size: 11px;
+            color: #819287;
+            margin-top: 5px;
+            line-height: 1.6
+        }
+
+        .ad-home .ad-text-link {
+            font-size: 11px;
+            font-weight: 650;
+            white-space: nowrap;
+            color: #00855f
+        }
+
+        .ad-home .ad-recruitment {
+            display: grid;
+            grid-template-columns: 135px minmax(0,1fr);
+            gap: 22px;
+            align-items: center;
+            padding: 4px 0 19px
+        }
+
+        .ad-home .ad-ring {
+            --ad-percent: 0;
+            position: relative;
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: conic-gradient(#e7ab42 calc(var(--ad-percent)*1%),#e8f3ed 0);
+            display: grid;
+            place-items: center
+        }
+
+            .ad-home .ad-ring:before {
+                content: "";
+                position: absolute;
+                inset: 11px;
+                border-radius: 50%;
+                background: #fff
+            }
+
+        .ad-home .ad-ring-label {
+            position: relative;
+            text-align: center
+        }
+
+            .ad-home .ad-ring-label strong {
+                display: block;
+                font-size: 27px;
+                color: #1e4c3b;
+                letter-spacing: -1px;
+                line-height: 1.2
+            }
+
+            .ad-home .ad-ring-label small {
+                color: #7b8f81;
+                font-size: 11px
+            }
+
+        .ad-home .ad-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 15px 0;
+            color: #658071;
+            font-size: 12px
+        }
+
+        .ad-home .ad-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 3px;
+            background: #e6a73b;
+            flex-shrink: 0
+        }
+
+        .ad-home .ad-dot-other {
+            background: #b0d6bc
+        }
+
+        .ad-home .ad-legend-item strong {
+            margin-left: auto;
+            font-size: 19px;
+            color: #25513e
+        }
+
+        .ad-home .ad-processing-note {
+            font-size: 11px;
+            color: #8c998f;
+            line-height: 1.7;
+            margin-top: 5px
+        }
+
+        .ad-home .ad-pending-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 14px;
+            border: 1px solid #f0e0b9;
+            border-radius: 10px;
+            background: #fff9ee;
+            color: #926918;
+            font-size: 12px
+        }
+
+            .ad-home .ad-pending-banner a {
+                font-weight: 700;
+                white-space: nowrap;
+                color: #9a6a0b
+            }
+
+        .ad-home .ad-empty {
+            color: #7b8d80;
+            font-size: 13px;
+            text-align: center;
+            padding: 35px 15px;
+            background: #f8fbf9;
+            border-radius: 12px
+        }
+
+        .ad-home .ad-muted-message {
+            padding: 12px;
+            background: #f3f9f5;
+            color: #5a7f69;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 1.7
+        }
+
+        .ad-home .ad-shortcuts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px
+        }
+
+        .ad-home .ad-shortcut {
+            display: flex;
+            gap: 10px;
+            padding: 12px;
+            border: 1px solid #e6ece7;
+            border-radius: 11px;
+            align-items: center;
+            color: #264e3d;
+            transition: background .15s,border-color .15s
+        }
+
+            .ad-home .ad-shortcut:hover {
+                background: #f2faf5;
+                border-color: #a9d6bd
+            }
+
+            .ad-home .ad-shortcut .ad-icon {
+                width: 32px;
+                height: 32px;
+                border-radius: 9px;
+                font-size: 18px
+            }
+
+            .ad-home .ad-shortcut strong {
+                display: block;
+                font-size: 12px;
+                font-weight: 650;
+                line-height: 1.5
+            }
+
+            .ad-home .ad-shortcut small {
+                display: block;
+                font-size: 10px;
+                line-height: 1.5;
+                color: #8a9a8f;
+                margin-top: 3px
+            }
+
+        .ad-home .ad-module-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 18px 22px;
+            background: #e8f2ec;
+            border: 1px solid #d7e7dc;
+            border-radius: 14px;
+            margin-top: 22px
+        }
+
+            .ad-home .ad-module-strip strong {
+                display: block;
+                font-size: 13px;
+                color: #28563e
+            }
+
+            .ad-home .ad-module-strip p {
+                font-size: 11px;
+                color: #6d8876;
+                margin-top: 5px;
+                line-height: 1.7
+            }
+
+    @@media(min-width:1600px) {
+        .ad-home .ad-hero {
+            padding: 36px 40px
+        }
+
+            .ad-home .ad-hero h1 {
+                font-size: 36px
+            }
+
+        .ad-home .ad-stat {
+            padding: 23px
+        }
+
+        .ad-home .ad-stat-count {
+            font-size: 38px
+        }
+
+        .ad-home .ad-hero p {
+            font-size: 13px
+        }
+
+        .ad-home .ad-stat-label, .ad-home .ad-shortcut strong {
+            font-size: 13px
+        }
     }
 
     @@media(max-width:1199px) {
-        .admin-dash .hero {
-            padding: 24px !important
+        .ad-home .ad-stats {
+            gap: 11px
         }
 
-        .admin-dash .stat-card .card-body {
-            padding: 18px !important
+        .ad-home .ad-stat {
+            padding: 15px
+        }
+
+        .ad-home .ad-stat-top {
+            align-items: flex-start
+        }
+
+        .ad-home .ad-stat-label {
+            font-size: 11px
+        }
+
+        .ad-home .ad-body-grid {
+            grid-template-columns: 1fr
+        }
+
+        .ad-home .ad-shortcuts {
+            grid-template-columns: repeat(3,1fr)
+        }
+
+        .ad-home .ad-hero h1 {
+            font-size: 27px
         }
     }
+
+    @@media(max-width:650px) {
+        .ad-home .ad-stats {
+            grid-template-columns: 1fr 1fr
+        }
+
+        .ad-home .ad-hero {
+            padding: 25px;
+            grid-template-columns: 1fr
+        }
+
+        .ad-home .ad-hero-art {
+            display: none
+        }
+
+        .ad-home .ad-hero h1 {
+            font-size: 27px
+        }
+
+        .ad-home .ad-shortcuts {
+            grid-template-columns: 1fr 1fr
+        }
+
+        .ad-home .ad-panel {
+            padding: 18px
+        }
+
+        .ad-home .ad-module-strip {
+            align-items: flex-start;
+            flex-direction: column
+        }
+
+        .ad-home .ad-date {
+            font-size: 11px
+        }
+
+        .ad-home .ad-kicker {
+            font-size: 10px
+        }
+
+        .ad-home .ad-stat-count {
+            font-size: 29px
+        }
+    }
+
+    @@media(max-width:359px) {
+        .ad-home .ad-shortcuts {
+            grid-template-columns: 1fr
+        }
+
+        .ad-home .ad-recruitment {
+            grid-template-columns: 1fr
+        }
+
+        .ad-home .ad-ring {
+            margin: auto
+        }
+
+        .ad-home .ad-topline {
+            flex-direction: column;
+            align-items: flex-start
+        }
+    }
+
 </style>
-<div class="admin-dash">
 
-
-    <div class="hero p-4 p-md-5 mb-4 shadow-sm">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <div>
-                <h1 class="h3 fw-bold mb-1">Tổng quan quản trị</h1>
-                <p class="mb-0 opacity-75">Theo dõi nhanh tài khoản, doanh nghiệp và tin tuyển dụng của hệ thống.</p>
-            </div>
-            <div class="d-flex flex-wrap gap-2">
-                <a href="@createUserUrl" class="btn btn-light fw-semibold">+ Thêm tài khoản</a>
-                <a href="@pendingUrl" class="btn btn-outline-light fw-semibold">Duyệt tin (@pendingJobPosts)</a>
-            </div>
+<div class="ad-home">
+    <div class="ad-topline"><span class="ad-kicker">KHÔNG GIAN ĐIỀU HÀNH</span><span class="ad-date"><i class="mdi mdi-calendar" aria-hidden="true"></i>@today.ToString("dd/MM/yyyy") · Giờ Việt Nam</span></div>
+    <section class="ad-hero" aria-labelledby="dashboard-title">
+        <div class="ad-hero-copy">
+            <span class="ad-hero-label"><i class="mdi mdi-school" aria-hidden="true"></i> ALUMNIJOB CONNECT</span>
+            <h1 id="dashboard-title">Kết nối hôm nay.<br />Mở lối tương lai.</h1>
+            <p>Quản lý cộng đồng cựu sinh viên, doanh nghiệp và cơ hội việc làm trong một không gian tập trung.</p>
+            <div class="ad-hero-actions"><a class="ad-btn" href="@createUserUrl"><i class="mdi mdi-plus" aria-hidden="true"></i>Thêm tài khoản</a><a class="ad-btn ad-btn-ghost" href="@pendingUrl">Duyệt tin (@pendingJobPosts)<i class="mdi mdi-arrow-right" aria-hidden="true"></i></a></div>
         </div>
-    </div>
-
-
-    <div class="row g-3 mb-4">
+        <div class="ad-hero-art" aria-hidden="true"><span class="ad-orbit"></span><span class="ad-art-center"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m7 25 25-12 25 12-25 12L7 25Z" /><path d="M17 31v15c10 8 20 8 30 0V31M57 25v18" /></svg></span><span class="ad-art-caption">GROW TOGETHER</span></div>
+    </section>
+    <section class="ad-stats" aria-label="Số liệu tổng quan">
         @foreach (var stat in stats)
         {
-            <div class="col-12 col-sm-6 col-xl-3">
-                <a href="@stat.Url" class="card stat-card h-100 border-0 shadow-sm text-decoration-none">
-                    <div class="card-body p-4 d-flex align-items-center gap-3">
-                        <span class="stat-icon d-inline-flex align-items-center justify-content-center flex-shrink-0 @stat.Tone">
-                            <i class="mdi @stat.Icon" aria-hidden="true"></i>
-                        </span>
-                        <div>
-                            <div class="text-muted small">@stat.Label</div>
-                            <div class="h3 fw-bold mb-0 text-dark">@stat.Count.ToString("N0")</div>
-                        </div>
-                    </div>
-                </a>
-            </div>
+            <a class="ad-stat" href="@stat.Url">
+                <div class="ad-stat-top"><span class="ad-stat-label">@stat.Label</span><span class="ad-icon @stat.Tone"><i class="mdi @stat.Icon" aria-hidden="true"></i></span></div>
+                <div class="ad-stat-count">@stat.Count.ToString("N0")</div>
+                <div class="ad-stat-bottom"><span>Xem danh sách</span><i class="mdi mdi-arrow-top-right" aria-hidden="true"></i></div>
+            </a>
         }
-    </div>
-
-    <div class="row g-3">
-
-        <div class="col-lg-7">
-            <div class="card panel-card border-0 shadow-sm h-100">
-                <div class="card-body p-4">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h2 class="h5 fw-bold mb-0">Tình trạng tin tuyển dụng</h2>
-                        <a href="@jobPostsUrl" class="small text-primary text-decoration-none">Xem tất cả →</a>
-                    </div>
-
-                    @if (totalJobPosts == 0)
-                    {
-                        <div class="text-center text-muted py-4">Chưa có tin tuyển dụng nào.</div>
-                    }
-                    else
-                    {
-                        <div class="d-flex justify-content-between small mb-1">
-                            <span class="text-muted">Chờ duyệt</span>
-                            <span class="fw-semibold">@pendingJobPosts / @totalJobPosts (@pendingPercent%)</span>
-                        </div>
-                        <div class="progress mb-4" style="height: 10px;" role="progressbar"
-                             aria-valuenow="@pendingPercent" aria-valuemin="0" aria-valuemax="100">
-                            <div class="progress-bar bg-warning" style="width: @pendingPercent%"></div>
-                        </div>
-
-                        <div class="row g-3">
-                            <div class="col-6">
-                                <div class="border rounded-3 p-3">
-                                    <div class="small text-muted">Chờ duyệt</div>
-                                    <div class="h4 fw-bold text-warning mb-0">@pendingJobPosts</div>
-                                </div>
-                            </div>
-                            <div class="col-6">
-                                <div class="border rounded-3 p-3">
-                                    <div class="small text-muted">Không ở trạng thái chờ duyệt</div>
-                                    <div class="h4 fw-bold text-success mb-0">@nonPendingJobs</div>
-                                </div>
-                            </div>
-                        </div>
-                    }
-
-                    @if (pendingJobPosts > 0)
-                    {
-                        <div class="alert alert-warning border-0 mt-4 mb-0 d-flex flex-wrap justify-content-between align-items-center gap-2" role="status">
-                            <span>Có <strong>@pendingJobPosts</strong> tin đang chờ bạn duyệt.</span>
-                            <a href="@pendingUrl" class="btn btn-warning btn-sm">Duyệt ngay</a>
-                        </div>
-                    }
+    </section>
+    <div class="ad-body-grid">
+        <section class="ad-panel">
+            <header class="ad-panel-head"><div><h2>Tình trạng tuyển dụng</h2><p>Phân bố tin theo trạng thái chờ duyệt</p></div><a class="ad-text-link" href="@jobPostsUrl">Xem tất cả ↗</a></header>
+            @if (totalJobPosts == 0)
+            {
+                <div class="ad-empty">Chưa có tin tuyển dụng để thống kê.</div>
+            }
+            else
+            {
+                <div class="ad-recruitment">
+                    <div class="ad-ring" style="--ad-percent:@pendingPercent" role="img" aria-label="@($"Có {pendingJobPosts} trên {totalJobPosts} tin chờ duyệt, tương đương {pendingPercent}%")"><div class="ad-ring-label"><strong>@(pendingPercent)%</strong><small>Đang chờ duyệt</small></div></div>
+                    <div><div class="ad-legend-item"><span class="ad-dot"></span><span>Chờ duyệt</span><strong>@pendingJobPosts</strong></div><div class="ad-legend-item"><span class="ad-dot ad-dot-other"></span><span>Các trạng thái khác</span><strong>@nonPendingJobs</strong></div><p class="ad-processing-note">Các trạng thái khác gồm mọi tin không ở trạng thái chờ duyệt.</p></div>
                 </div>
+            }
+            @if (pendingJobPosts > 0)
+            {
+                <div class="ad-pending-banner"><span><i class="mdi mdi-clock-outline" aria-hidden="true"></i> <strong>@pendingJobPosts tin</strong> cần được xem xét.</span><a href="@pendingUrl">Duyệt ngay →</a></div>
+            }
+            else if (totalJobPosts > 0)
+            {
+                <p class="ad-muted-message">Hiện không có tin tuyển dụng ở trạng thái chờ duyệt.</p>
+            }
+        </section>
+        <section class="ad-panel">
+            <header class="ad-panel-head"><div><h2>Truy cập nhanh</h2><p>Các công việc quản trị thường dùng</p></div><i class="mdi mdi-view-grid-outline" aria-hidden="true" style="color:#97ac9c;font-size:22px"></i></header>
+            <div class="ad-shortcuts">
+                <a class="ad-shortcut" href="@graduationUrl"><span class="ad-icon tone-success"><i class="mdi mdi-school" aria-hidden="true"></i></span><span><strong>Xác minh tốt nghiệp</strong><small>Kiểm tra và duyệt giấy tờ</small></span></a>
+                <a class="ad-shortcut" href="@surveyUrl"><span class="ad-icon tone-primary"><i class="mdi mdi-clipboard-text" aria-hidden="true"></i></span><span><strong>Khảo sát việc làm</strong><small>Theo dõi các đợt khảo sát</small></span></a>
+                <a class="ad-shortcut" href="@jobPostsUrl"><span class="ad-icon tone-warning"><i class="mdi mdi-briefcase-outline" aria-hidden="true"></i></span><span><strong>Tin tuyển dụng</strong><small>Quản lý nội dung đăng tuyển</small></span></a>
+                <a class="ad-shortcut" href="@companiesUrl"><span class="ad-icon tone-info"><i class="mdi mdi-domain" aria-hidden="true"></i></span><span><strong>Doanh nghiệp</strong><small>Thông tin đơn vị đối tác</small></span></a>
+                <a class="ad-shortcut" href="@usersUrl"><span class="ad-icon tone-primary"><i class="mdi mdi-account-multiple-outline" aria-hidden="true"></i></span><span><strong>Người dùng</strong><small>Quản lý tài khoản</small></span></a>
+                <a class="ad-shortcut" href="@createUserUrl"><span class="ad-icon tone-success"><i class="mdi mdi-account-plus-outline" aria-hidden="true"></i></span><span><strong>Thêm tài khoản</strong><small>Tạo tài khoản mới</small></span></a>
             </div>
-        </div>
-
-        <div class="col-lg-5">
-            <div class="card panel-card border-0 shadow-sm h-100">
-                <div class="card-body p-4">
-                    <h2 class="h5 fw-bold mb-3">Lối tắt</h2>
-                    <div class="d-flex flex-column gap-2">
-                        <a class="quick-link" href="@jobPostsUrl">
-                            <span class="qi tone-success d-inline-flex align-items-center justify-content-center">
-                                <i class="mdi mdi-briefcase-outline" aria-hidden="true"></i>
-                            </span>
-                            <span>
-                                <span class="d-block fw-semibold">Quản lý tin tuyển dụng</span>
-                                <small class="text-muted">Xem, duyệt và chỉnh sửa tin</small>
-                            </span>
-                        </a>
-                        <a class="quick-link" href="@companiesUrl">
-                            <span class="qi tone-info d-inline-flex align-items-center justify-content-center">
-                                <i class="mdi mdi-domain" aria-hidden="true"></i>
-                            </span>
-                            <span>
-                                <span class="d-block fw-semibold">Danh sách doanh nghiệp</span>
-                                <small class="text-muted">Thông tin các doanh nghiệp đối tác</small>
-                            </span>
-                        </a>
-                        <a class="quick-link" href="@usersUrl">
-                            <span class="qi tone-primary d-inline-flex align-items-center justify-content-center">
-                                <i class="mdi mdi-account-multiple-outline" aria-hidden="true"></i>
-                            </span>
-                            <span>
-                                <span class="d-block fw-semibold">Quản lý tài khoản</span>
-                                <small class="text-muted">Quản trị viên, sinh viên, doanh nghiệp</small>
-                            </span>
-                        </a>
-                        <a class="quick-link" href="@createUserUrl">
-                            <span class="qi tone-warning d-inline-flex align-items-center justify-content-center">
-                                <i class="mdi mdi-account-plus-outline" aria-hidden="true"></i>
-                            </span>
-                            <span>
-                                <span class="d-block fw-semibold">Thêm tài khoản mới</span>
-                                <small class="text-muted">Tạo nhanh một tài khoản</small>
-                            </span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
+        </section>
     </div>
+    <section class="ad-module-strip"><div><strong>Theo dõi dữ liệu theo từng giai đoạn</strong><p>Mở trang thống kê để xem số liệu và sử dụng bộ lọc thời gian.</p></div><a class="ad-btn" href="@statisticsUrl"><i class="mdi mdi-chart-bar" aria-hidden="true"></i>Xem thống kê</a></section>
 </div>

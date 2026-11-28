@@ -9,6 +9,7 @@
         ? "?"
         : fullName.Trim().Substring(0, 1).ToUpperInvariant();
     var phone = Model.User.Phone;
+    var verifiedGraduate = ViewData["GraduationState"] is int graduation && graduation == 2;
 }
 
 <section class="resume-page">
@@ -35,7 +36,7 @@
                 @if (!string.IsNullOrWhiteSpace(Model.User.AvatarUrl))
                 {
                     <img src="@Url.Action("Avatar", "Profile",
-                                                       new { alumniId = Model.AlumniId })"
+                                                                                new { alumniId = Model.AlumniId })"
                      alt="Ảnh đại diện của @fullName"
                      onerror="this.hidden = true;" />
                                 }
@@ -44,7 +45,7 @@
             <div class="resume-name">
                 <span class="resume-badge">
                     <i class="fa fa-graduation-cap" aria-hidden="true"></i>
-                    Sinh viên / Cựu sinh viên
+                    @(verifiedGraduate ? "Cựu sinh viên đã xác minh" : "Chưa xác minh tốt nghiệp")
                 </span>
 
                 <h1>@fullName</h1>

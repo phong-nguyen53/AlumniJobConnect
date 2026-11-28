@@ -1,0 +1,22 @@
+﻿@model AlumniJobConnect.Features.GraduationVerification.GraduationEditInput
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Chỉnh sửa yêu cầu xác minh"; var maxYear = DateTime.UtcNow.AddHours(7).Year;
+}
+<link rel="stylesheet" href="~/assets/css/graduation-verification.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/assets/css/graduation-request-actions.css" asp-append-version="true" />
+<main class="gv-page">
+    <header class="gv-head"><a class="gv-back" href="@Url.Action("Index", "GraduationVerification", new { area = "" })">← Quay lại yêu cầu xác minh</a><h1>Chỉnh sửa yêu cầu xác minh</h1><p class="gv-muted">Chỉ chỉnh sửa khi yêu cầu còn chờ kiểm duyệt. Bản trước được giữ lại để đối chiếu.</p></header>
+    <section class="gv-card">
+        <div class="gv-edit-summary"><strong>Yêu cầu #@Model.RequestId</strong><p class="gv-muted">Giấy tờ hiện tại: @ViewBag.DocumentName</p><a class="gv-doc" href="@Url.Action("Download", "GraduationDocuments", new { area = "", id = Model.RequestId })">Tải giấy tờ hiện tại</a></div>
+        <form class="gv-form" method="post" enctype="multipart/form-data" asp-antiforgery="false" action="@Url.Action("Edit","GraduationVerification",new{area="",id=Model.RequestId})">
+            @Html.AntiForgeryToken()<input asp-for="RequestId" type="hidden" />
+            <div asp-validation-summary="All" role="alert"></div>
+            <div class="gv-field"><label asp-for="GraduationYear">Năm tốt nghiệp <span class="gv-req">*</span></label><input asp-for="GraduationYear" type="number" min="1900" max="@maxYear" required /><span asp-validation-for="GraduationYear"></span></div>
+            <div class="gv-field"><label asp-for="Document">Thay giấy tờ chứng minh</label><input asp-for="Document" type="file" accept=".pdf,.jpg,.jpeg,.png" /><small class="gv-muted">Không chọn tệp mới để giữ giấy tờ hiện tại. PDF, JPG hoặc PNG, tối đa 5 MB.</small><span asp-validation-for="Document"></span></div>
+            <div class="gv-field"><label asp-for="Notes">Ghi chú</label><textarea asp-for="Notes" maxlength="1000" rows="3"></textarea><span asp-validation-for="Notes"></span></div>
+            <p class="gv-privacy">Lưu thay đổi sẽ tạo bản yêu cầu mới để quản trị viên duyệt. Nếu lưu lỗi, chọn lại tệp mới khi cần.</p>
+            <div class="gv-request-actions"><button class="gv-button" type="submit">Lưu và gửi lại kiểm duyệt</button><a class="gv-button gv-outline" href="@Url.Action("Index", "GraduationVerification", new { area = "" })">Quay lại</a></div>
+        </form>
+    </section>
+</main>
