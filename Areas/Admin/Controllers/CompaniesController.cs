@@ -7,7 +7,6 @@ using AlumniJobConnect.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace AlumniJobConnect.Areas.Admin.Controllers;
@@ -66,80 +65,6 @@ public class CompaniesController : Controller
             .ToListAsync();
 
         return View(companies);
-    }
-
-    // ================= THÊM DOANH NGHIỆP =================
-
-    [HttpGet("/Admin/Companies/Create", Name = "AdminCreateCompany")]
-    public async Task<IActionResult> Create()
-    {
-        await LoadEmployerOptionsAsync();
-
-        return View(new Company());
-    }
-
-    [HttpPost("/Admin/Companies/Create",
-        Name = "AdminCreateCompanySubmit")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(
-        [FromForm] int? userId,
-        [FromForm] string? companyName,
-        [FromForm] string? taxCode,
-        [FromForm] string? industry,
-        [FromForm] string? address,
-        [FromForm] string? website,
-        [FromForm] string? description)
-    {
-        var company = new Company
-        {
-            UserId = userId.GetValueOrDefault(),
-            VerificationStatus = "Pending",
-            CreatedAt = DateTime.Now
-        };
-
-        ApplyCompanyFields(
-            company, companyName, taxCode,
-            industry, address, website, description);
-
-        ValidateCompanyFields(company);
-
-        try
-        {
-            await using var transaction = await _context.Database
-                .BeginTransactionAsync(IsolationLevel.Serializable);
-
-            var accountAvailable = await AvailableEmployers()
-                .AnyAsync(user => user.UserId == company.UserId);
-
-            if (!accountAvailable)
-            {
-                ModelState.AddModelError(
-                    nameof(userId),
-                    "Chọn tài khoản doanh nghiệp đang hoạt động và chưa có hồ sơ.");
-            }
-
-            if (ModelState.IsValid)
-            {
-                _context.Companies.Add(company);
-
-                await _context.SaveChangesAsync();
-                await transaction.CommitAsync();
-
-                TempData["CompanySuccess"] = "Đã thêm doanh nghiệp.";
-
-                return RedirectToRoute("AdminCompanies");
-            }
-        }
-        catch (DbUpdateException)
-        {
-            ModelState.AddModelError(
-                "",
-                "Chưa thêm được hồ sơ. Hãy kiểm tra dữ liệu và thử lại.");
-        }
-
-        await LoadEmployerOptionsAsync(company.UserId);
-
-        return View(company);
     }
 
     // ================= SỬA DOANH NGHIỆP =================
@@ -391,34 +316,6 @@ public class CompaniesController : Controller
                 "website",
                 "Website phải có địa chỉ hợp lệ bắt đầu bằng http:// hoặc https://.");
         }
-    }
-
-    private IQueryable<AlumniJobConnect.Models.User> AvailableEmployers()
-    {
-        return _context.Users
-            .AsNoTracking()
-            .Where(user =>
-                user.IsActive &&
-                user.UserRoles.Any(
-                    link => link.Role.RoleName == "Employer") &&
-                !_context.Companies.Any(
-                    company => company.UserId == user.UserId));
-    }
-
-    private async Task LoadEmployerOptionsAsync(int? selectedUserId = null)
-    {
-        var employers = await AvailableEmployers()
-            .OrderBy(user => user.Email)
-            .ThenBy(user => user.UserId)
-            .Select(user => new
-            {
-                user.UserId,
-                Label = user.FullName + " (" + user.Email + ")"
-            })
-            .ToListAsync();
-
-        ViewBag.EmployerOptions = new SelectList(
-            employers, "UserId", "Label", selectedUserId);
     }
 
     private static string? OptionalText(string? value)

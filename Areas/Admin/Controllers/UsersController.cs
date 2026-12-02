@@ -14,10 +14,13 @@ namespace AlumniJobConnect.Areas.Admin.Controllers;
 public class UsersController : Controller
 {
     private readonly AlumniJobConnectContext _context;
+    private readonly Microsoft.Extensions.Logging.ILogger<UsersController> _logger;
 
-    public UsersController(AlumniJobConnectContext context)
+    public UsersController(AlumniJobConnectContext context,
+        Microsoft.Extensions.Logging.ILogger<UsersController> logger)
     {
         _context = context;
+        _logger = logger;
     }
 
     // GET /Admin/Users
@@ -346,9 +349,172 @@ public class UsersController : Controller
 
         return RedirectToRoute("AdminUsers");
     }
+    // Xóa vĩnh viễn tài khoản và dữ liệu nghiệp vụ liên quan.
     [HttpPost("/Admin/Users/{id:int}/Delete", Name = "AdminDeleteUser")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete([FromRoute] int id)
+    {
+        var claim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (!int.TryParse(claim, out var currentUserId))
+            return Forbid();
+
+        try
+        {
+            await using var transaction = await _context.Database
+                .BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+
+            var canDelete = await _context.Users.AnyAsync(user =>
+                user.UserId == currentUserId && user.IsActive &&
+                user.UserRoles.Any(link => link.Role.RoleName == "Admin"));
+            if (!canDelete)
+                return Forbid();
+
+            if (id == currentUserId)
+            {
+                TempData["UserError"] = "Bạn không thể xóa tài khoản đang đăng nhập.";
+                return RedirectToRoute("AdminUsers");
+            }
+
+            var target = await _context.Users.AsNoTracking()
+                .Where(user => user.UserId == id)
+                .Select(user => new
+                {
+                    user.Email,
+                    IsAdmin = user.UserRoles.Any(link => link.Role.RoleName == "Admin")
+                }).SingleOrDefaultAsync();
+
+            if (target is null)
+            {
+                TempData["UserError"] = "Tài khoản không còn tồn tại.";
+                return RedirectToRoute("AdminUsers");
+            }
+            if (target.IsAdmin)
+            {
+                TempData["UserError"] = "Không được xóa tài khoản có quyền quản trị.";
+                return RedirectToRoute("AdminUsers");
+            }
+
+            
+            await _context.Database.ExecuteSqlInterpolatedAsync($"""
+
+                DECLARE @uid int = {id};
+
+                -- GraduationRequests được bổ sung sau bản database ban đầu.
+                IF OBJECT_ID(N'dbo.GraduationRequests', N'U') IS NOT NULL
+                BEGIN
+                    -- Không xóa hồ sơ tốt nghiệp của người khác mà tài khoản từng duyệt.
+                    EXEC sys.sp_executesql N'
+                        IF EXISTS (SELECT 1 FROM dbo.GraduationRequests
+                                   WHERE ReviewedByUserId=@uid AND UserId<>@uid)
+                            THROW 51001, N''Tài khoản từng kiểm duyệt tốt nghiệp cho người khác; cần xử lý lịch sử kiểm duyệt trước khi xóa.'', 1;
+                    ', N'@uid int', @uid=@uid;
+
+                    IF COL_LENGTH(N'dbo.GraduationRequests',N'ReplacesRequestId') IS NOT NULL
+                        EXEC sys.sp_executesql N'
+                            UPDATE dbo.GraduationRequests SET ReplacesRequestId=NULL
+                            WHERE ReplacesRequestId IN
+                                (SELECT RequestId FROM dbo.GraduationRequests WHERE UserId=@uid);
+                        ', N'@uid int', @uid=@uid;
+
+                    EXEC sys.sp_executesql N'
+                        DELETE FROM dbo.GraduationRequests WHERE UserId=@uid;
+                    ', N'@uid int', @uid=@uid;
+                END;
+
+                -- Xác định dữ liệu do tài khoản sở hữu trước khi xóa.
+                SELECT CompanyId INTO #OwnedCompanies FROM dbo.Companies WHERE UserId=@uid;
+                SELECT JobPostId INTO #OwnedJobs FROM dbo.JobPosts
+                    WHERE CompanyId IN (SELECT CompanyId FROM #OwnedCompanies);
+                SELECT AlumniId INTO #OwnedProfiles FROM dbo.AlumniProfiles WHERE UserId=@uid;
+                SELECT SurveyId INTO #OwnedSurveys FROM dbo.EmploymentSurveys WHERE CreatedByUserId=@uid;
+                SELECT EventId INTO #OwnedEvents FROM dbo.Events WHERE CreatedByUserId=@uid;
+                SELECT ConversationId INTO #OwnedChats FROM dbo.MentorConversations
+                    WHERE StudentUserId=@uid OR MentorUserId=@uid
+                       OR CompanyId IN (SELECT CompanyId FROM #OwnedCompanies);
+
+                -- Xóa tin nhắn trước cuộc hội thoại.
+                DELETE FROM dbo.MentorMessages
+                    WHERE SenderUserId=@uid OR ConversationId IN (SELECT ConversationId FROM #OwnedChats);
+                -- Giữ cuộc trò chuyện của người khác, bỏ liên kết tới tin sắp xóa.
+                UPDATE dbo.MentorMessages SET JobPostId=NULL
+                    WHERE JobPostId IN (SELECT JobPostId FROM #OwnedJobs);
+                DELETE FROM dbo.MentorConversations WHERE ConversationId IN (SELECT ConversationId FROM #OwnedChats);
+                DELETE FROM dbo.MentorRequests WHERE StudentUserId=@uid OR MentorUserId=@uid;
+                DELETE FROM dbo.MentorProfiles WHERE UserId=@uid;
+
+                DELETE m FROM dbo.AiChatMessages m
+                    JOIN dbo.AiChatConversations c ON c.ConversationId=m.ConversationId WHERE c.UserId=@uid;
+                DELETE FROM dbo.AiChatConversations WHERE UserId=@uid;
+                DELETE m FROM dbo.AiInterviewMessages m
+                    JOIN dbo.AiInterviewSessions s ON s.SessionId=m.SessionId WHERE s.UserId=@uid;
+                DELETE FROM dbo.AiInterviewSessions WHERE UserId=@uid;
+
+                -- Xóa phản hồi trước danh sách nhận và đợt khảo sát.
+                DELETE FROM dbo.EmploymentSurveyResponses
+                    WHERE UserId=@uid OR SurveyId IN (SELECT SurveyId FROM #OwnedSurveys);
+                DELETE FROM dbo.EmploymentSurveyRecipients
+                    WHERE UserId=@uid OR AlumniId IN (SELECT AlumniId FROM #OwnedProfiles)
+                       OR SurveyId IN (SELECT SurveyId FROM #OwnedSurveys);
+                DELETE FROM dbo.EmploymentSurveys WHERE SurveyId IN (SELECT SurveyId FROM #OwnedSurveys);
+
+                DELETE FROM dbo.EventRegistrations
+                    WHERE UserId=@uid OR EventId IN (SELECT EventId FROM #OwnedEvents);
+                DELETE FROM dbo.Events WHERE EventId IN (SELECT EventId FROM #OwnedEvents);
+                DELETE FROM dbo.Notifications WHERE UserId=@uid;
+
+                DELETE FROM dbo.JobReports
+                    WHERE ReporterUserId=@uid OR JobPostId IN (SELECT JobPostId FROM #OwnedJobs);
+                -- Lưu báo cáo của người khác; bỏ tham chiếu người xử lý sắp bị xóa.
+                UPDATE dbo.JobReports SET HandledByUserId=NULL WHERE HandledByUserId=@uid;
+
+                DELETE FROM dbo.Applications
+                    WHERE AlumniId IN (SELECT AlumniId FROM #OwnedProfiles)
+                       OR JobPostId IN (SELECT JobPostId FROM #OwnedJobs);
+                DELETE FROM dbo.AlumniSkills WHERE AlumniId IN (SELECT AlumniId FROM #OwnedProfiles);
+                DELETE FROM dbo.WorkExperiences WHERE AlumniId IN (SELECT AlumniId FROM #OwnedProfiles);
+                -- Giữ kinh nghiệm làm việc của người khác, chỉ bỏ liên kết doanh nghiệp.
+                IF COL_LENGTH(N'dbo.WorkExperiences',N'CompanyId') IS NOT NULL
+                    EXEC(N'UPDATE dbo.WorkExperiences SET CompanyId=NULL
+                           WHERE CompanyId IN (SELECT CompanyId FROM #OwnedCompanies);');
+                DELETE FROM dbo.JobPosts WHERE JobPostId IN (SELECT JobPostId FROM #OwnedJobs);
+                DELETE FROM dbo.Companies WHERE CompanyId IN (SELECT CompanyId FROM #OwnedCompanies);
+                DELETE FROM dbo.AlumniProfiles WHERE AlumniId IN (SELECT AlumniId FROM #OwnedProfiles);
+                DELETE FROM dbo.UserRoles WHERE UserId=@uid;
+                DELETE FROM dbo.Users WHERE UserId=@uid;
+
+                DROP TABLE #OwnedChats;
+                DROP TABLE #OwnedEvents;
+                DROP TABLE #OwnedSurveys;
+                DROP TABLE #OwnedProfiles;
+                DROP TABLE #OwnedJobs;
+                DROP TABLE #OwnedCompanies;
+                """);
+
+            await transaction.CommitAsync();
+            TempData["UserSuccess"] = "Đã xóa vĩnh viễn tài khoản và dữ liệu liên quan.";
+        }
+        catch (Microsoft.Data.SqlClient.SqlException ex) when (ex.Number == 51001)
+        {
+            TempData["UserError"] = ex.Message;
+        }
+        catch (Microsoft.Data.SqlClient.SqlException ex)
+        {
+            _logger.LogError(ex, "Không thể xóa tài khoản {UserId}.", id);
+            TempData["UserError"] = "Chưa xóa được tài khoản. Toàn bộ thao tác đã được hoàn tác. Kiểm tra nhật ký để biết bảng hoặc ràng buộc đang chặn.";
+        }
+        catch (DbUpdateException ex)
+        {
+            _logger.LogError(ex, "Không thể xóa tài khoản {UserId}.", id);
+            TempData["UserError"] = "Chưa xóa được tài khoản. Toàn bộ thao tác đã được hoàn tác.";
+        }
+        return RedirectToRoute("AdminUsers");
+    }
+    [HttpPost("/Admin/Users/{id:int}/SetActive",
+    Name = "AdminSetUserActive")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetActive(
+    [FromRoute] int id,
+    [FromForm] bool active)
     {
         var claim = User.FindFirst(
             System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
@@ -358,66 +524,66 @@ public class UsersController : Controller
             return Forbid();
         }
 
-        var canDelete = await _context.Users.AnyAsync(user =>
-            user.UserId == currentUserId &&
-            user.IsActive &&
-            user.UserRoles.Any(link =>
-                link.Role.RoleName == "Admin"));
-
-        if (!canDelete)
-        {
-            return Forbid();
-        }
-
-        if (id == currentUserId)
-        {
-            TempData["UserError"] =
-                "Bạn không thể xóa tài khoản đang đăng nhập.";
-
-            return RedirectToRoute("AdminUsers");
-        }
-
-        await using var transaction =
-            await _context.Database.BeginTransactionAsync(
-                System.Data.IsolationLevel.Serializable);
-
-        var target = await _context.Users
-            .Include(user => user.UserRoles)
-            .ThenInclude(link => link.Role)
-            .SingleOrDefaultAsync(user => user.UserId == id);
-
-        if (target == null)
-        {
-            TempData["UserError"] = "Tài khoản không còn tồn tại.";
-            return RedirectToRoute("AdminUsers");
-        }
-
-        if (target.UserRoles.Any(link => link.Role.RoleName == "Admin"))
-        {
-            TempData["UserError"] =
-                "Không được xóa tài khoản có quyền quản trị.";
-
-            return RedirectToRoute("AdminUsers");
-        }
-
         try
         {
-            // Xóa liên kết vai trò trước khi xóa tài khoản.
-            _context.RemoveRange(target.UserRoles);
-            _context.Users.Remove(target);
+            await using var transaction = await _context.Database
+                .BeginTransactionAsync(
+                    System.Data.IsolationLevel.Serializable);
+
+            // Kiểm tra người thực hiện vẫn là Admin đang hoạt động.
+            var canManage = await _context.Users.AnyAsync(user =>
+                user.UserId == currentUserId &&
+                user.IsActive &&
+                user.UserRoles.Any(link =>
+                    link.Role.RoleName == "Admin"));
+
+            if (!canManage)
+            {
+                return Forbid();
+            }
+
+            if (id == currentUserId)
+            {
+                TempData["UserError"] =
+                    "Bạn không thể thay đổi trạng thái tài khoản đang đăng nhập.";
+
+                return RedirectToRoute("AdminUsers");
+            }
+
+            var target = await _context.Users
+                .Include(user => user.UserRoles)
+                    .ThenInclude(link => link.Role)
+                .SingleOrDefaultAsync(user => user.UserId == id);
+
+            if (target == null)
+            {
+                TempData["UserError"] = "Tài khoản không còn tồn tại.";
+                return RedirectToRoute("AdminUsers");
+            }
+
+            // Giữ nguyên quy định bảo vệ tài khoản Admin.
+            if (target.UserRoles.Any(link =>
+                    link.Role.RoleName == "Admin"))
+            {
+                TempData["UserError"] =
+                    "Không được khóa hoặc mở khóa tài khoản có quyền quản trị.";
+
+                return RedirectToRoute("AdminUsers");
+            }
+
+            target.IsActive = active;
 
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
 
-            TempData["UserSuccess"] = "Đã xóa tài khoản.";
+            TempData["UserSuccess"] = active
+                ? "Đã mở khóa tài khoản."
+                : "Đã khóa tài khoản.";
         }
         catch (DbUpdateException)
         {
-            await transaction.RollbackAsync();
-
             TempData["UserError"] =
-                "Không xóa được tài khoản. Tài khoản có thể đang "
-                + "liên kết với hồ sơ, doanh nghiệp hoặc dữ liệu khác.";
+                "Chưa cập nhật được trạng thái. Vui lòng thử lại.";
         }
 
         return RedirectToRoute("AdminUsers");

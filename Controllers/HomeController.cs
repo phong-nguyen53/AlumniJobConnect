@@ -83,7 +83,6 @@ namespace AlumniJobConnect.Controllers
             keyword = keyword?.Trim();
             location = location?.Trim();
 
-            // Tải toàn bộ ngành nghề để hiển thị trong bộ lọc.
             ViewBag.Categories = await _context.JobCategories
                 .AsNoTracking()
                 .OrderBy(x => x.CategoryName)
@@ -137,8 +136,6 @@ namespace AlumniJobConnect.Controllers
             string? Description,
             int CreatedByUserId);
        
-
-        [HttpGet]
         [HttpGet]
         public async Task<IActionResult> Events([FromQuery] bool mine = false)
         {

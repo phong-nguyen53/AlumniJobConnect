@@ -1,0 +1,537 @@
+﻿@model AlumniJobConnect.Models.Event
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Chỉnh sửa sự kiện";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .ev-page {
+        --ev-primary: #4f46e5;
+        --ev-primary-soft: #eef0ff;
+        --ev-ink: #1e2235;
+        --ev-muted: #6b7185;
+        --ev-line: #eceef5;
+        --ev-bg: #f6f7fb;
+        --ev-shadow: 0 1px 2px rgba(30, 34, 53, .04), 0 8px 24px rgba(30, 34, 53, .06);
+        color: var(--ev-ink);
+    }
+
+    /* ===== Hero ===== */
+    .ev-hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 1.4rem;
+        padding: 1.75rem 2.25rem;
+        color: #fff;
+        margin-bottom: 1.5rem;
+        background: radial-gradient(900px 300px at 100% 0%, rgba(255, 255, 255, .18), transparent 60%), linear-gradient(120deg, #4338ca 0%, #6366f1 55%, #8b5cf6 100%);
+        box-shadow: 0 18px 40px rgba(79, 70, 229, .25);
+    }
+
+        .ev-hero::after {
+            content: "";
+            position: absolute;
+            right: -60px;
+            bottom: -90px;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            border: 36px solid rgba(255, 255, 255, .08);
+        }
+
+        .ev-hero > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .ev-hero h1 {
+            margin: 0 0 .4rem;
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -.02em;
+        }
+
+        .ev-hero p {
+            margin: 0;
+            color: rgba(255, 255, 255, .82);
+        }
+
+    .ev-crumb {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        margin-bottom: .9rem;
+        font-size: .8rem;
+        font-weight: 600;
+        padding: .35rem .85rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .16);
+    }
+
+        .ev-crumb a {
+            color: #fff;
+            text-decoration: none;
+            opacity: .85;
+        }
+
+            .ev-crumb a:hover {
+                opacity: 1;
+                text-decoration: underline;
+            }
+
+    /* ===== Cards ===== */
+    .ev-card {
+        background: #fff;
+        border: 1px solid var(--ev-line);
+        border-radius: 1.3rem;
+        box-shadow: var(--ev-shadow);
+        margin-bottom: 1.25rem;
+    }
+
+    .ev-card-head {
+        display: flex;
+        align-items: center;
+        gap: .85rem;
+        padding: 1.2rem 1.5rem;
+        border-bottom: 1px dashed var(--ev-line);
+    }
+
+    .ev-card-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: .9rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        color: var(--ev-primary);
+        background: var(--ev-primary-soft);
+        flex-shrink: 0;
+    }
+
+    .ev-card-head h2 {
+        margin: 0;
+        font-size: 1.02rem;
+        font-weight: 700;
+    }
+
+    .ev-card-head span.sub {
+        display: block;
+        color: var(--ev-muted);
+        font-size: .8rem;
+    }
+
+    .ev-card-body {
+        padding: 1.5rem;
+    }
+
+    /* ===== Fields ===== */
+    .ev-page .form-label {
+        font-size: .82rem;
+        font-weight: 600;
+        color: var(--ev-ink);
+        margin-bottom: .4rem;
+    }
+
+        .ev-page .form-label .req {
+            color: #e11d48;
+            margin-left: .15rem;
+        }
+
+    .ev-page .form-control,
+    .ev-page .form-select,
+    .ev-page .input-group-text {
+        min-height: 46px;
+        border-color: var(--ev-line);
+        background-color: var(--ev-bg);
+        border-radius: .8rem;
+        font-size: .92rem;
+    }
+
+    .ev-page textarea.form-control {
+        min-height: 130px;
+        resize: vertical;
+    }
+
+    .ev-page .input-group > .input-group-text {
+        color: var(--ev-muted);
+        border-right: 0;
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+
+    .ev-page .input-group > .form-control {
+        border-left: 0;
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+    }
+
+    .ev-page .form-control:focus,
+    .ev-page .form-select:focus {
+        background-color: #fff;
+        border-color: #a5a9f5;
+        box-shadow: 0 0 0 .25rem rgba(99, 102, 241, .15);
+    }
+
+    .ev-page .input-group:focus-within .input-group-text {
+        background-color: #fff;
+        border-color: #a5a9f5;
+    }
+
+    .ev-hint {
+        display: block;
+        margin-top: .35rem;
+        color: var(--ev-muted);
+        font-size: .76rem;
+    }
+
+    .ev-counter {
+        float: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .ev-page .text-danger.field-validation-error,
+    .ev-page span.text-danger {
+        display: block;
+        margin-top: .3rem;
+        font-size: .78rem;
+    }
+
+    /* Tóm tắt lỗi: chỉ hiện khi có lỗi */
+    .ev-summary.validation-summary-errors {
+        display: block;
+        margin-bottom: 1.25rem;
+        padding: .9rem 1.2rem;
+        border-radius: 1rem;
+        background: #fff0f3;
+        border: 1px solid #ffc9d4;
+        color: #be123c;
+        font-size: .88rem;
+    }
+
+        .ev-summary.validation-summary-errors ul {
+            margin: 0;
+            padding-left: 1.1rem;
+        }
+
+    /* ===== Sidebar ===== */
+    .ev-side {
+        position: sticky;
+        top: 1rem;
+    }
+
+    .ev-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+        margin-bottom: 1.1rem;
+    }
+
+    .ev-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        font-size: .76rem;
+        font-weight: 600;
+        padding: .3rem .7rem;
+        border-radius: 999px;
+        background: var(--ev-bg);
+        color: var(--ev-muted);
+    }
+
+        .ev-chip.id {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            color: var(--ev-primary);
+            background: var(--ev-primary-soft);
+        }
+
+    .ev-actions {
+        display: grid;
+        gap: .6rem;
+    }
+
+    .ev-btn-save {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .5rem;
+        min-height: 48px;
+        border: 0;
+        border-radius: .9rem;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        box-shadow: 0 8px 20px rgba(79, 70, 229, .3);
+        transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+        .ev-btn-save:hover {
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 12px 26px rgba(79, 70, 229, .4);
+        }
+
+    .ev-btn-back {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .5rem;
+        min-height: 46px;
+        border-radius: .9rem;
+        border: 1px solid var(--ev-line);
+        background: #fff;
+        color: var(--ev-muted);
+        font-weight: 600;
+        text-decoration: none;
+        transition: all .15s ease;
+    }
+
+        .ev-btn-back:hover {
+            background: var(--ev-bg);
+            color: var(--ev-ink);
+        }
+
+    @@media (max-width: 575px) {
+        .ev-hero {
+            padding: 1.4rem 1.25rem;
+        }
+
+            .ev-hero h1 {
+                font-size: 1.45rem;
+            }
+
+        .ev-card-body {
+            padding: 1.15rem;
+        }
+    }
+</style>
+
+<div class="container-fluid py-4 ev-page">
+
+    @* ===== Hero ===== *@
+    <div class="ev-hero">
+        <div class="ev-crumb">
+            <a asp-area="Admin" asp-controller="Events" asp-action="Index">
+                <i class="bi bi-calendar-event me-1"></i>Quản lý sự kiện
+            </a>
+            <i class="bi bi-chevron-right small"></i>
+            <span>Chỉnh sửa</span>
+        </div>
+        <h1>Chỉnh sửa sự kiện</h1>
+        <p>Cập nhật thông tin và thời gian tổ chức sự kiện.</p>
+    </div>
+
+    <form asp-area="Admin"
+          asp-controller="Events"
+          asp-action="Edit"
+          asp-route-id="@Model.EventId"
+          method="post">
+
+        <div asp-validation-summary="All"
+             class="ev-summary"></div>
+
+        <input asp-for="EventId" type="hidden" />
+        <input asp-for="CreatedAt" type="hidden" />
+
+        <div class="row g-4">
+
+            @* ===== Cột chính ===== *@
+            <div class="col-lg-8">
+
+                <div class="ev-card">
+                    <div class="ev-card-head">
+                        <span class="ev-card-icon"><i class="bi bi-card-text"></i></span>
+                        <div>
+                            <h2>Thông tin chung</h2>
+                            <span class="sub">Tên, nội dung và địa điểm tổ chức</span>
+                        </div>
+                    </div>
+                    <div class="ev-card-body">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label asp-for="EventName" class="form-label">
+                                    Tên sự kiện<span class="req">*</span>
+                                </label>
+                                <input asp-for="EventName"
+                                       class="form-control"
+                                       placeholder="Ví dụ: Ngày hội kết nối cựu sinh viên 2026"
+                                       required />
+                                <span asp-validation-for="EventName"
+                                      class="text-danger"></span>
+                            </div>
+
+                            <div class="col-12">
+                                <label asp-for="Description" class="form-label">
+                                    Nội dung sự kiện
+                                    <span class="ev-hint ev-counter" id="descCounter"></span>
+                                </label>
+                                <textarea asp-for="Description"
+                                          class="form-control"
+                                          rows="5"
+                                          placeholder="Giới thiệu chương trình, đối tượng tham gia, lưu ý…"></textarea>
+                            </div>
+
+                            <div class="col-12">
+                                <label asp-for="Location" class="form-label">
+                                    Địa điểm
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                                    <input asp-for="Location"
+                                           class="form-control"
+                                           placeholder="Hội trường, địa chỉ hoặc đường dẫn họp trực tuyến" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ev-card">
+                    <div class="ev-card-head">
+                        <span class="ev-card-icon"><i class="bi bi-clock-history"></i></span>
+                        <div>
+                            <h2>Thời gian</h2>
+                            <span class="sub">Lịch diễn ra và hạn đăng ký tham gia</span>
+                        </div>
+                    </div>
+                    <div class="ev-card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="StartAt" class="form-label">
+                                    Thời gian bắt đầu<span class="req">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-play-circle"></i></span>
+                                    <input asp-for="StartAt"
+                                           type="datetime-local"
+                                           asp-format="{0:yyyy-MM-ddTHH:mm}"
+                                           class="form-control"
+                                           required />
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="EndAt" class="form-label">
+                                    Thời gian kết thúc
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-stop-circle"></i></span>
+                                    <input asp-for="EndAt"
+                                           type="datetime-local"
+                                           asp-format="{0:yyyy-MM-ddTHH:mm}"
+                                           class="form-control" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="RegistrationDeadline"
+                                       class="form-label">
+                                    Hạn đăng ký
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-calendar-check"></i></span>
+                                    <input asp-for="RegistrationDeadline"
+                                           type="datetime-local"
+                                           asp-format="{0:yyyy-MM-ddTHH:mm}"
+                                           class="form-control" />
+                                </div>
+                                <span class="ev-hint">Để trống nếu không giới hạn thời hạn đăng ký.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @* ===== Cột bên ===== *@
+            <div class="col-lg-4">
+                <div class="ev-side">
+
+                    <div class="ev-card">
+                        <div class="ev-card-head">
+                            <span class="ev-card-icon"><i class="bi bi-sliders"></i></span>
+                            <div>
+                                <h2>Thiết lập</h2>
+                                <span class="sub">Trạng thái và số lượng tham gia</span>
+                            </div>
+                        </div>
+                        <div class="ev-card-body">
+                            <div class="ev-meta">
+                                <span class="ev-chip id"><i class="bi bi-hash"></i>@Model.EventId</span>
+                                <span class="ev-chip"><i class="bi bi-calendar-plus"></i>Tạo @Model.CreatedAt.ToString("dd/MM/yyyy")</span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="EventStatus" class="form-label">
+                                    Trạng thái
+                                </label>
+                                <select asp-for="EventStatus" class="form-select">
+                                    <option value="Draft">Bản nháp</option>
+                                    <option value="Upcoming">Sắp diễn ra</option>
+                                    <option value="Ongoing">Đang diễn ra</option>
+                                    <option value="Completed">Đã kết thúc</option>
+                                    <option value="Cancelled">Đã hủy</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Capacity" class="form-label">
+                                    Số người tham gia tối đa
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-people"></i></span>
+                                    <input asp-for="Capacity"
+                                           type="number"
+                                           min="1"
+                                           class="form-control"
+                                           placeholder="Không giới hạn" />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label asp-for="CreatedByUserId" class="form-label">
+                                    Người tạo
+                                </label>
+                                <select asp-for="CreatedByUserId"
+                                        asp-items="ViewBag.CreatedByUserId"
+                                        class="form-select"></select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ev-actions">
+                        <button type="submit" class="btn ev-btn-save">
+                            <i class="bi bi-check2-circle"></i>Lưu thay đổi
+                        </button>
+
+                        <a asp-area="Admin"
+                           asp-controller="Events"
+                           asp-action="Index"
+                           class="ev-btn-back">
+                            <i class="bi bi-arrow-left"></i>Quay lại
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    (() => {
+        const area = document.getElementById("Description");
+        const counter = document.getElementById("descCounter");
+
+        if (!area || !counter) {
+            return;
+        }
+
+        const update = () => {
+            counter.textContent = area.value.length + " ký tự";
+        };
+
+        area.addEventListener("input", update);
+        update();
+    })();
+</script>

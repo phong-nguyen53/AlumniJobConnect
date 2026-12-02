@@ -4,104 +4,543 @@
     Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
     ViewData["Title"] = "Quản lý tin tuyển dụng";
 
+    // Cùng cách xác định ngày với HomeController.Jobs hiện tại.
+    var today = DateOnly.FromDateTime(DateTime.Today);
     var totalCount = Model.Count;
     var pendingCount = Model.Count(j => j.ApprovalStatus == "Pending");
     var approvedCount = Model.Count(j => j.ApprovalStatus == "Approved");
     var rejectedCount = Model.Count(j => j.ApprovalStatus == "Rejected");
+
+    int Percent(int value) => totalCount == 0 ? 0 : (int)Math.Round(value * 100.0 / totalCount);
 }
 
 <style>
-    .jp-stat {
+    :root {
+        --jp-primary: #4f46e5;
+        --jp-primary-soft: #eef0ff;
+        --jp-ink: #1e2235;
+        --jp-muted: #6b7185;
+        --jp-line: #eceef5;
+        --jp-bg: #f6f7fb;
+        --jp-radius: 1.1rem;
+        --jp-shadow: 0 1px 2px rgba(30, 34, 53, .04), 0 8px 24px rgba(30, 34, 53, .06);
+    }
+
+    .jp-page {
+        color: var(--jp-ink);
+    }
+
+    /* ===== Hero ===== */
+    .jp-hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 1.4rem;
+        padding: 2rem 2.25rem;
+        color: #fff;
+        background: radial-gradient(900px 300px at 100% 0%, rgba(255, 255, 255, .18), transparent 60%), linear-gradient(120deg, #4338ca 0%, #6366f1 55%, #8b5cf6 100%);
+        box-shadow: 0 18px 40px rgba(79, 70, 229, .25);
+    }
+
+        .jp-hero::after {
+            content: "";
+            position: absolute;
+            right: -60px;
+            bottom: -90px;
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            border: 38px solid rgba(255, 255, 255, .08);
+        }
+
+        .jp-hero h1 {
+            font-weight: 800;
+            letter-spacing: -.02em;
+        }
+
+        .jp-hero p {
+            color: rgba(255, 255, 255, .8);
+            max-width: 560px;
+        }
+
+    .jp-hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: .45rem;
+        font-size: .78rem;
+        font-weight: 600;
+        padding: .35rem .8rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .16);
+        backdrop-filter: blur(4px);
+    }
+
+    .jp-hero-cta {
+        position: relative;
+        z-index: 1;
+        background: #fff;
+        color: var(--jp-primary);
+        font-weight: 600;
         border: 0;
-        border-radius: 1rem;
-        transition: transform .15s ease, box-shadow .15s ease;
+        border-radius: .8rem;
+        padding: .65rem 1.1rem;
+    }
+
+        .jp-hero-cta:hover {
+            background: #f1f2ff;
+            color: #3730a3;
+        }
+
+    /* ===== Stat cards ===== */
+    .jp-stat {
+        --accent: var(--jp-primary);
+        --accent-soft: var(--jp-primary-soft);
+        position: relative;
+        border: 1px solid var(--jp-line);
+        border-radius: var(--jp-radius);
+        background: #fff;
+        box-shadow: var(--jp-shadow);
+        cursor: pointer;
+        transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+        overflow: hidden;
     }
 
         .jp-stat:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .08) !important;
+            transform: translateY(-3px);
+            box-shadow: 0 14px 30px rgba(30, 34, 53, .1);
+        }
+
+        .jp-stat.is-active {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft), 0 14px 30px rgba(30, 34, 53, .08);
+        }
+
+        .jp-stat::before {
+            content: "";
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 4px;
+            background: var(--accent);
+            opacity: .85;
         }
 
         .jp-stat .jp-icon {
-            width: 46px;
-            height: 46px;
-            border-radius: .85rem;
+            width: 48px;
+            height: 48px;
+            border-radius: .95rem;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.25rem;
+            font-size: 1.3rem;
+            color: var(--accent);
+            background: var(--accent-soft);
+            flex-shrink: 0;
         }
+
+        .jp-stat .jp-num {
+            font-size: 1.85rem;
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -.02em;
+        }
+
+        .jp-stat .jp-label {
+            color: var(--jp-muted);
+            font-size: .82rem;
+            font-weight: 500;
+        }
+
+        .jp-stat .progress {
+            height: 5px;
+            border-radius: 999px;
+            background: var(--jp-line);
+        }
+
+        .jp-stat .progress-bar {
+            background: var(--accent);
+            border-radius: 999px;
+        }
+
+    .jp-stat-total {
+        --accent: #4f46e5;
+        --accent-soft: #eef0ff;
+    }
+
+    .jp-stat-pending {
+        --accent: #d97706;
+        --accent-soft: #fff4dd;
+    }
+
+    .jp-stat-approved {
+        --accent: #059669;
+        --accent-soft: #dcf7ec;
+    }
+
+    .jp-stat-rejected {
+        --accent: #e11d48;
+        --accent-soft: #ffe4ea;
+    }
+
+    /* ===== Alert chờ duyệt ===== */
+    .jp-callout {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .9rem;
+        padding: .95rem 1.2rem;
+        border-radius: var(--jp-radius);
+        background: linear-gradient(90deg, #fff7e6, #fffdf6);
+        border: 1px solid #fde2a8;
+        color: #7a4a05;
+    }
+
+        .jp-callout .jp-pulse {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #f59e0b;
+            box-shadow: 0 0 0 0 rgba(245, 158, 11, .6);
+            animation: jpPulse 1.8s infinite;
+        }
+
+    @@keyframes jpPulse {
+        70% {
+            box-shadow: 0 0 0 10px rgba(245, 158, 11, 0);
+        }
+
+        100% {
+            box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+        }
+    }
+
+    /* ===== Panel ===== */
+    .jp-panel {
+        border: 1px solid var(--jp-line);
+        border-radius: 1.3rem;
+        background: #fff;
+        box-shadow: var(--jp-shadow);
+    }
 
     .jp-toolbar .input-group-text,
     .jp-toolbar .form-control,
     .jp-toolbar .form-select {
-        border-color: #e3e6ec;
+        border-color: var(--jp-line);
+        background-color: var(--jp-bg);
+        border-radius: .8rem;
+        padding-top: .6rem;
+        padding-bottom: .6rem;
     }
 
-        .jp-toolbar .form-control:focus,
-        .jp-toolbar .form-select:focus {
-            box-shadow: 0 0 0 .2rem rgba(13, 110, 253, .12);
+    .jp-toolbar .input-group .input-group-text {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+        border-right: 0;
+    }
+
+    .jp-toolbar .input-group .form-control {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+        border-left: 0;
+    }
+
+    .jp-toolbar .form-control:focus,
+    .jp-toolbar .form-select:focus {
+        background-color: #fff;
+        border-color: #a5a9f5;
+        box-shadow: 0 0 0 .25rem rgba(99, 102, 241, .15);
+    }
+
+    .jp-toolbar .btn-reset {
+        border-radius: .8rem;
+        border: 1px solid var(--jp-line);
+        background: #fff;
+        color: var(--jp-muted);
+        font-weight: 500;
+        padding: .6rem 1rem;
+    }
+
+        .jp-toolbar .btn-reset:hover {
+            background: var(--jp-bg);
+            color: var(--jp-ink);
         }
 
-    .jp-table thead th {
-        font-size: .75rem;
-        letter-spacing: .04em;
-        text-transform: uppercase;
-        color: #6c757d;
+    /* ===== Table ===== */
+    .jp-table {
+        --bs-table-hover-bg: #f7f8ff;
+        margin: 0;
+    }
+
+        .jp-table thead th {
+            font-size: .72rem;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            color: var(--jp-muted);
+            font-weight: 700;
+            background: var(--jp-bg);
+            border-bottom: 0;
+            padding: .85rem 1rem;
+            white-space: nowrap;
+        }
+
+            .jp-table thead th:first-child {
+                border-top-left-radius: .8rem;
+                border-bottom-left-radius: .8rem;
+            }
+
+            .jp-table thead th:last-child {
+                border-top-right-radius: .8rem;
+                border-bottom-right-radius: .8rem;
+            }
+
+        .jp-table tbody td {
+            padding: 1rem;
+            border-bottom: 1px dashed var(--jp-line);
+            vertical-align: middle;
+        }
+
+        .jp-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .jp-table tbody tr {
+            transition: background-color .12s ease;
+        }
+
+            .jp-table tbody tr.is-pending td:first-child {
+                box-shadow: inset 3px 0 0 #f59e0b;
+            }
+
+    .jp-id {
+        display: inline-block;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: .8rem;
         font-weight: 600;
-        border-bottom: 1px solid #e9ecef;
-        white-space: nowrap;
+        color: var(--jp-primary);
+        background: var(--jp-primary-soft);
+        border-radius: .5rem;
+        padding: .2rem .55rem;
     }
 
-    .jp-table tbody tr {
-        transition: background-color .12s ease;
-    }
-
-    .jp-table td {
-        padding-top: .9rem;
-        padding-bottom: .9rem;
+    .jp-job-title {
+        font-weight: 600;
+        color: var(--jp-ink);
+        max-width: 320px;
     }
 
     .jp-avatar {
-        width: 38px;
-        height: 38px;
-        border-radius: .7rem;
-        background: #eef3ff;
-        color: #0d6efd;
-        font-weight: 700;
+        --h: 240;
+        width: 40px;
+        height: 40px;
+        border-radius: .8rem;
+        background: linear-gradient(135deg, hsl(var(--h) 80% 94%), hsl(var(--h) 75% 86%));
+        color: hsl(var(--h) 55% 34%);
+        font-weight: 800;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
     }
 
-    .jp-title {
-        max-width: 320px;
+    .jp-company {
+        font-weight: 500;
+        max-width: 220px;
     }
 
-    .jp-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        display: inline-block;
-        margin-right: .4rem;
+    .jp-date strong {
+        font-weight: 600;
+        font-size: .9rem;
+    }
+
+    .jp-date span {
+        color: var(--jp-muted);
+        font-size: .78rem;
+    }
+
+    /* Trạng thái */
+    .jp-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        font-size: .78rem;
+        font-weight: 600;
+        padding: .38rem .8rem;
+        border-radius: 999px;
+        white-space: nowrap;
+    }
+
+        .jp-pill::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+    .jp-pill-pending {
+        background: #fff4dd;
+        color: #b45309;
+    }
+
+    .jp-pill-approved {
+        background: #dcf7ec;
+        color: #047857;
+    }
+
+    .jp-pill-rejected {
+        background: #ffe4ea;
+        color: #be123c;
+    }
+
+    .jp-pill-unknown {
+        background: #eceef5;
+        color: #5b6177;
+    }
+
+    .jp-pill-expired {
+        background: #fff0e5;
+        color: #9a3412;
+    }
+
+    /* Hiển thị */
+    .jp-visibility {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        font-size: .85rem;
+        font-weight: 500;
+    }
+
+    .jp-switch {
+        position: relative;
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: #cfd3e1;
+        flex-shrink: 0;
+    }
+
+        .jp-switch::after {
+            content: "";
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+        }
+
+    .jp-visibility.is-on {
+        color: #047857;
+    }
+
+        .jp-visibility.is-on .jp-switch {
+            background: #10b981;
+        }
+
+            .jp-visibility.is-on .jp-switch::after {
+                left: 17px;
+            }
+
+    .jp-visibility.is-off {
+        color: var(--jp-muted);
+    }
+
+    /* Nút thao tác */
+    .jp-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        font-size: .83rem;
+        font-weight: 600;
+        border-radius: .7rem;
+        padding: .45rem .85rem;
+        white-space: nowrap;
+        transition: all .15s ease;
+    }
+
+    .jp-btn-view {
+        color: var(--jp-primary);
+        background: var(--jp-primary-soft);
+        border: 1px solid transparent;
+    }
+
+        .jp-btn-view:hover {
+            color: #fff;
+            background: var(--jp-primary);
+        }
+
+    .jp-btn-approve {
+        color: #fff;
+        background: linear-gradient(135deg, #10b981, #059669);
+        border: 0;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, .3);
+    }
+
+        .jp-btn-approve:hover {
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(16, 185, 129, .4);
+        }
+
+    /* Trống */
+    .jp-empty {
+        text-align: center;
+        padding: 3.5rem 1rem;
+        color: var(--jp-muted);
+    }
+
+        .jp-empty .jp-empty-icon {
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 1rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--jp-primary);
+            background: var(--jp-primary-soft);
+        }
+
+    .jp-count-chip {
+        font-size: .82rem;
+        color: var(--jp-muted);
+    }
+
+        .jp-count-chip strong {
+            color: var(--jp-ink);
+        }
+
+    @@media (max-width: 575.98px) {
+        .jp-hero {
+            padding: 1.5rem 1.25rem;
+        }
     }
 </style>
 
-<div class="container-fluid py-4">
+<div class="container-fluid py-4 jp-page">
 
-    @* ===== Tiêu đề ===== *@
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div>
-            <h1 class="h3 fw-bold mb-1">Quản lý tin tuyển dụng</h1>
-            <p class="text-muted mb-0">Xem các tin do doanh nghiệp đăng và duyệt những tin đang chờ.</p>
+    @* ===== Hero ===== *@
+    <div class="jp-hero mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 position-relative" style="z-index:1;">
+            <div>
+                <span class="jp-hero-badge mb-3"><i class="bi bi-shield-check"></i>Khu vực quản trị</span>
+                <h1 class="h2 mb-2">Quản lý tin tuyển dụng</h1>
+                <p class="mb-0">Theo dõi các tin do doanh nghiệp đăng và duyệt nhanh những tin đang chờ xử lý.</p>
+            </div>
+            @if (pendingCount > 0)
+            {
+                <button type="button" class="btn jp-hero-cta" id="goPending">
+                    <i class="bi bi-hourglass-split me-1"></i>Xem @pendingCount tin chờ duyệt
+                </button>
+            }
         </div>
     </div>
 
-    @* ===== Thông báo ===== *@
     @if (TempData["JobPostSuccess"] is string successMessage)
     {
-        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="status">
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-4" role="status">
             <i class="bi bi-check-circle-fill me-2"></i>@successMessage
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
         </div>
@@ -109,92 +548,116 @@
 
     @if (TempData["JobPostError"] is string errorMessage)
     {
-        <div class="alert alert-warning alert-dismissible fade show border-0 shadow-sm" role="alert">
+        <div class="alert alert-warning alert-dismissible fade show border-0 shadow-sm rounded-4" role="alert">
             <i class="bi bi-exclamation-triangle-fill me-2"></i>@errorMessage
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
         </div>
     }
 
-    @* ===== Thống kê nhanh (bấm để lọc) ===== *@
     <div class="row g-3 mb-4">
-        <div class="col-6 col-lg-3">
-            <div class="card jp-stat shadow-sm h-100" role="button" data-filter="">
-                <div class="card-body d-flex align-items-center gap-3">
-                    <span class="jp-icon bg-primary-subtle text-primary"><i class="bi bi-briefcase"></i></span>
-                    <div>
-                        <div class="text-muted small">Tổng số tin</div>
-                        <div class="h4 fw-bold mb-0">@totalCount</div>
+        <div class="col-6 col-xl-3">
+            <div class="jp-stat jp-stat-total is-active h-100" role="button" tabindex="0" data-filter="">
+                <div class="p-3 p-lg-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <span class="jp-icon"><i class="bi bi-briefcase"></i></span>
+                        <div>
+                            <div class="jp-label">Tổng số tin</div>
+                            <div class="jp-num">@totalCount</div>
+                        </div>
                     </div>
+                    <div class="progress"><div class="progress-bar" style="width:100%"></div></div>
                 </div>
             </div>
         </div>
-        <div class="col-6 col-lg-3">
-            <div class="card jp-stat shadow-sm h-100" role="button" data-filter="Pending">
-                <div class="card-body d-flex align-items-center gap-3">
-                    <span class="jp-icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-hourglass-split"></i></span>
-                    <div>
-                        <div class="text-muted small">Chờ duyệt</div>
-                        <div class="h4 fw-bold mb-0">@pendingCount</div>
+        <div class="col-6 col-xl-3">
+            <div class="jp-stat jp-stat-pending h-100" role="button" tabindex="0" data-filter="Pending">
+                <div class="p-3 p-lg-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <span class="jp-icon"><i class="bi bi-hourglass-split"></i></span>
+                        <div>
+                            <div class="jp-label">Chờ duyệt · @Percent(pendingCount)%</div>
+                            <div class="jp-num">@pendingCount</div>
+                        </div>
                     </div>
+                    <div class="progress"><div class="progress-bar" style="width:@Percent(pendingCount)%"></div></div>
                 </div>
             </div>
         </div>
-        <div class="col-6 col-lg-3">
-            <div class="card jp-stat shadow-sm h-100" role="button" data-filter="Approved">
-                <div class="card-body d-flex align-items-center gap-3">
-                    <span class="jp-icon bg-success-subtle text-success"><i class="bi bi-check2-circle"></i></span>
-                    <div>
-                        <div class="text-muted small">Đã duyệt</div>
-                        <div class="h4 fw-bold mb-0">@approvedCount</div>
+        <div class="col-6 col-xl-3">
+            <div class="jp-stat jp-stat-approved h-100" role="button" tabindex="0" data-filter="Approved">
+                <div class="p-3 p-lg-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <span class="jp-icon"><i class="bi bi-check2-circle"></i></span>
+                        <div>
+                            <div class="jp-label">Đã duyệt · @Percent(approvedCount)%</div>
+                            <div class="jp-num">@approvedCount</div>
+                        </div>
                     </div>
+                    <div class="progress"><div class="progress-bar" style="width:@Percent(approvedCount)%"></div></div>
                 </div>
             </div>
         </div>
-        <div class="col-6 col-lg-3">
-            <div class="card jp-stat shadow-sm h-100" role="button" data-filter="Rejected">
-                <div class="card-body d-flex align-items-center gap-3">
-                    <span class="jp-icon bg-danger-subtle text-danger"><i class="bi bi-x-circle"></i></span>
-                    <div>
-                        <div class="text-muted small">Đã từ chối</div>
-                        <div class="h4 fw-bold mb-0">@rejectedCount</div>
+        <div class="col-6 col-xl-3">
+            <div class="jp-stat jp-stat-rejected h-100" role="button" tabindex="0" data-filter="Rejected">
+                <div class="p-3 p-lg-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <span class="jp-icon"><i class="bi bi-x-circle"></i></span>
+                        <div>
+                            <div class="jp-label">Đã từ chối · @Percent(rejectedCount)%</div>
+                            <div class="jp-num">@rejectedCount</div>
+                        </div>
                     </div>
+                    <div class="progress"><div class="progress-bar" style="width:@Percent(rejectedCount)%"></div></div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="card border-0 shadow-sm" style="border-radius: 1rem;">
-        <div class="card-body p-4">
+    <div class="jp-panel">
+        <div class="p-3 p-lg-4">
 
-            @* ===== Thanh tìm kiếm + bộ lọc ===== *@
             <div class="row g-2 jp-toolbar mb-4">
-                <div class="col-12 col-lg">
+                <div class="col-12 col-xl">
                     <div class="input-group">
-                        <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                        <span class="input-group-text"><i class="bi bi-search text-muted"></i></span>
                         <input type="search"
                                id="jobSearch"
-                               class="form-control border-start-0"
+                               class="form-control"
                                placeholder="Tìm theo mã tin, vị trí tuyển dụng, doanh nghiệp..."
                                autocomplete="off" />
                     </div>
                 </div>
-                <div class="col-6 col-lg-3">
+                <div class="col-6 col-md-4 col-xl-2">
                     <select id="statusFilter" class="form-select" aria-label="Lọc theo trạng thái duyệt">
-                        <option value="">Tất cả trạng thái duyệt</option>
+                        <option value="">Mọi trạng thái duyệt</option>
                         <option value="Pending">Chờ duyệt</option>
                         <option value="Approved">Đã duyệt</option>
                         <option value="Rejected">Đã từ chối</option>
+                        <option value="Closed">Đã đóng</option>
                     </select>
                 </div>
-                <div class="col-6 col-lg-3">
+                <div class="col-6 col-md-4 col-xl-2">
                     <select id="publishFilter" class="form-select" aria-label="Lọc theo hiển thị">
-                        <option value="">Tất cả hiển thị</option>
-                        <option value="1">Đang bật hiển thị</option>
-                        <option value="0">Đang tắt hiển thị</option>
+                        <option value="">Mọi trạng thái công khai</option>
+                        <option value="1">Đủ điều kiện công khai</option>
+                        <option value="0">Không công khai</option>
                     </select>
                 </div>
-                <div class="col-12 col-lg-auto">
-                    <button type="button" id="resetFilters" class="btn btn-outline-secondary w-100">
+                <div class="col-6 col-md-4 col-xl-2">
+                    <select id="deadlineFilter" class="form-select" aria-label="Lọc theo hạn tuyển dụng">
+                        <option value="">Mọi hạn tuyển dụng</option>
+                        <option value="expired">Hết hạn</option>
+                        <option value="open">Chưa hết hạn / không đặt hạn</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <select id="sortOrder" class="form-select" aria-label="Sắp xếp theo ngày đăng">
+                        <option value="desc">Mới nhất trước</option>
+                        <option value="asc">Cũ nhất trước</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-12 col-xl-auto">
+                    <button type="button" id="resetFilters" class="btn btn-reset w-100">
                         <i class="bi bi-arrow-counterclockwise me-1"></i>Đặt lại
                     </button>
                 </div>
@@ -202,21 +665,22 @@
 
             @if (Model.Count == 0)
             {
-                <div class="text-center py-5">
-                    <div class="display-6 text-muted mb-2"><i class="bi bi-inbox"></i></div>
-                    <p class="text-muted mb-0">Chưa có tin tuyển dụng nào.</p>
+                <div class="jp-empty">
+                    <div class="jp-empty-icon"><i class="bi bi-inbox"></i></div>
+                    <h2 class="h6 fw-bold text-dark mb-1">Chưa có tin tuyển dụng nào</h2>
+                    <p class="mb-0">Khi doanh nghiệp đăng tin, chúng sẽ xuất hiện tại đây để bạn xem và duyệt.</p>
                 </div>
             }
             else
             {
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="text-muted small">
-                        Hiển thị <strong id="visibleCount">@Model.Count</strong> / @Model.Count tin
+                <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+                    <span class="jp-count-chip">
+                        Đang hiển thị <strong id="visibleCount">@Model.Count</strong> / @Model.Count tin
                     </span>
                 </div>
 
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0 jp-table">
+                    <table class="table table-hover align-middle jp-table">
                         <thead>
                             <tr>
                                 <th scope="col">Mã tin</th>
@@ -224,61 +688,84 @@
                                 <th scope="col">Doanh nghiệp</th>
                                 <th scope="col">Ngày đăng</th>
                                 <th scope="col">Trạng thái duyệt</th>
-                                <th scope="col">Hiển thị</th>
+                                <th scope="col">Hạn tuyển dụng</th>
+                                <th scope="col">Công khai</th>
                                 <th scope="col" class="text-end">Thao tác</th>
                             </tr>
                         </thead>
                         <tbody id="jobTableBody">
                             @foreach (var job in Model)
                             {
-                                var (statusText, badgeClass) = job.ApprovalStatus switch
+                                var (statusText, pillClass) = job.ApprovalStatus switch
                                 {
-                                    "Pending" => ("Chờ duyệt", "bg-warning-subtle text-warning-emphasis"),
-                                    "Approved" => ("Đã duyệt", "bg-success-subtle text-success"),
-                                    "Rejected" => ("Đã từ chối", "bg-danger-subtle text-danger"),
-                                    _ => (job.ApprovalStatus ?? "Chưa xác định", "bg-secondary-subtle text-secondary")
+                                    "Pending" => ("Chờ duyệt", "jp-pill-pending"),
+                                    "Approved" => ("Đã duyệt", "jp-pill-approved"),
+                                    "Rejected" => ("Đã từ chối", "jp-pill-rejected"),
+                                    "Closed" => ("Đã đóng", "jp-pill-unknown"),
+                                    _ => (job.ApprovalStatus ?? "Chưa xác định", "jp-pill-unknown")
                                 };
 
+                                var isExpired = job.Deadline.HasValue && job.Deadline.Value < today;
+                                var canDisplay = job.ApprovalStatus == "Approved" && job.IsPublished && !isExpired;
                                 var companyName = job.Company?.CompanyName ?? "Chưa có thông tin";
                                 var initial = string.IsNullOrWhiteSpace(job.Company?.CompanyName)
                                 ? "?"
                                 : job.Company!.CompanyName.Trim().Substring(0, 1).ToUpperInvariant();
+                                var hue = (companyName.Sum(c => (int)c) * 37) % 360;
 
-                                <tr data-status="@job.ApprovalStatus"
-                                    data-published="@(job.IsPublished ? "1" : "0")"
+                                <tr class="@(job.ApprovalStatus == "Pending" ? "is-pending" : "")"
+                                    data-status="@job.ApprovalStatus"
+                                    data-published="@(canDisplay ? "1" : "0")"
+                                    data-deadline="@(isExpired ? "expired" : "open")"
+                                    data-created="@job.CreatedAt.Ticks"
                                     data-search="@job.JobPostId @job.Title @companyName">
-                                    <td class="text-muted fw-semibold">#@job.JobPostId</td>
-                                    <td class="jp-title">
-                                        <div class="fw-semibold text-truncate" title="@job.Title">@job.Title</div>
+                                    <td><span class="jp-id">#@job.JobPostId</span></td>
+                                    <td>
+                                        <div class="jp-job-title text-truncate" title="@job.Title">@job.Title</div>
                                     </td>
                                     <td>
                                         <div class="d-flex align-items-center gap-2">
-                                            <span class="jp-avatar">@initial</span>
-                                            <span>@companyName</span>
+                                            <span class="jp-avatar" style="--h:@hue">@initial</span>
+                                            <span class="jp-company text-truncate" title="@companyName">@companyName</span>
                                         </div>
                                     </td>
-                                    <td class="text-nowrap">
-                                        <div>@job.CreatedAt.ToString("dd/MM/yyyy")</div>
-                                        <div class="text-muted small">@job.CreatedAt.ToString("HH:mm")</div>
+                                    <td class="text-nowrap jp-date">
+                                        <strong class="d-block">@job.CreatedAt.ToString("dd/MM/yyyy")</strong>
+                                        <span><i class="bi bi-clock me-1"></i>@job.CreatedAt.ToString("HH:mm")</span>
                                     </td>
                                     <td>
-                                        <span class="badge rounded-pill px-3 py-2 @badgeClass">@statusText</span>
+                                        <span class="jp-pill @pillClass">@statusText</span>
                                     </td>
                                     <td class="text-nowrap">
-                                        @if (job.IsPublished)
+                                        @if (isExpired)
                                         {
-                                            <span class="text-success"><span class="jp-dot bg-success"></span>Đã bật</span>
+                                            <span class="jp-pill jp-pill-expired">Hết hạn</span>
                                         }
                                         else
                                         {
-                                            <span class="text-muted"><span class="jp-dot bg-secondary"></span>Đã tắt</span>
+                                            <span class="jp-pill jp-pill-approved">Chưa hết hạn</span>
+                                        }
+                                        <small class="d-block text-muted mt-1">
+                                            @(job.Deadline.HasValue ? job.Deadline.Value.ToString("dd/MM/yyyy") : "Không đặt hạn")
+                                        </small>
+                                    </td>
+                                    <td class="text-nowrap">
+                                        <span class="jp-visibility @(canDisplay ? "is-on" : "is-off")">
+                                            @(canDisplay ? "Đủ điều kiện hiển thị" : "Không công khai")
+                                        </span>
+                                        <small class="d-block text-muted mt-1">
+                                            Cờ công khai: @(job.IsPublished ? "Đã bật" : "Đã tắt")
+                                        </small>
+                                        @if (isExpired)
+                                        {
+                                            <small class="d-block text-muted">Ẩn do quá hạn nộp hồ sơ</small>
                                         }
                                     </td>
                                     <td>
                                         <div class="d-flex flex-wrap justify-content-end align-items-center gap-2">
-                                            <a class="btn btn-outline-primary btn-sm text-nowrap"
+                                            <a class="jp-btn jp-btn-view text-decoration-none"
                                                href="@Url.RouteUrl("AdminJobPostDetails", new { id = job.JobPostId })">
-                                                <i class="bi bi-eye me-1"></i>Chi tiết
+                                                <i class="bi bi-eye"></i>Chi tiết
                                             </a>
 
                                             @if (job.ApprovalStatus == "Pending")
@@ -288,20 +775,37 @@
                                                       class="m-0"
                                                       onsubmit="return confirm('Bạn muốn duyệt tin tuyển dụng này?');">
                                                     @Html.AntiForgeryToken()
-                                                    <button type="submit" class="btn btn-success btn-sm text-nowrap">
-                                                        <i class="bi bi-check-lg me-1"></i>Duyệt tin
+                                                    <button type="submit" class="jp-btn jp-btn-approve">
+                                                        <i class="bi bi-check-lg"></i>Duyệt tin
                                                     </button>
                                                 </form>
                                             }
+                                            @if (job.ApprovalStatus == "Pending")
+                                            {
+                                                <form method="post"
+                                                      action="@Url.RouteUrl("AdminRejectJobPost",
+                                                                                                                                  new { id = job.JobPostId })"
+                                          onsubmit="return confirm('Bạn muốn từ chối tin tuyển dụng này?');">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                        Từ chối
+                                                    </button>
+                                                </form>
+                                                                        }
                                         </div>
                                     </td>
                                 </tr>
                             }
 
                             <tr id="noResultRow" class="d-none">
-                                <td colspan="7" class="text-center text-muted py-5">
-                                    <div class="fs-2 mb-2"><i class="bi bi-search"></i></div>
-                                    Không tìm thấy tin tuyển dụng phù hợp.
+                                <td colspan="8">
+                                    <div class="jp-empty">
+                                        <div class="jp-empty-icon"><i class="bi bi-search"></i></div>
+                                        <h2 class="h6 fw-bold text-dark mb-1">Không tìm thấy tin phù hợp</h2>
+                                        <p class="mb-0">Thử đổi từ khóa hoặc bấm “Đặt lại” để xem toàn bộ tin.</p>
+                                    </div>
                                 </td>
                             </tr>
                         </tbody>
@@ -318,10 +822,14 @@
             const searchInput   = document.getElementById('jobSearch');
             const statusFilter  = document.getElementById('statusFilter');
             const publishFilter = document.getElementById('publishFilter');
+            const deadlineFilter = document.getElementById('deadlineFilter');
+            const sortOrder     = document.getElementById('sortOrder');
             const resetBtn      = document.getElementById('resetFilters');
             const tbody         = document.getElementById('jobTableBody');
             const visibleCount  = document.getElementById('visibleCount');
             const noResultRow   = document.getElementById('noResultRow');
+            const statCards     = document.querySelectorAll('.jp-stat[data-filter]');
+            const goPending     = document.getElementById('goPending');
 
             if (!tbody) return;
 
@@ -330,24 +838,36 @@
                 .toString()
                 .toLowerCase()
                 .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[̀-ͯ]/g, '')
                 .replace(/đ/g, 'd')
                 .trim();
 
             const rows = Array.from(tbody.querySelectorAll('tr[data-search]'));
             rows.forEach(r => r.dataset.searchNorm = normalize(r.dataset.search));
 
+            function highlightCards() {
+                statCards.forEach(c => c.classList.toggle('is-active', c.dataset.filter === statusFilter.value));
+            }
+
+            function applySort() {
+                const dir = sortOrder.value === 'asc' ? 1 : -1;
+                rows.sort((a, b) => (Number(a.dataset.created) - Number(b.dataset.created)) * dir)
+                    .forEach(r => tbody.insertBefore(r, noResultRow));
+            }
+
             function applyFilters() {
                 const keyword = normalize(searchInput.value);
                 const status  = statusFilter.value;
                 const publish = publishFilter.value;
+                const deadline = deadlineFilter.value;
                 let shown = 0;
 
                 rows.forEach(row => {
                     const match =
                         (!keyword || row.dataset.searchNorm.includes(keyword)) &&
                         (!status  || row.dataset.status === status) &&
-                        (!publish || row.dataset.published === publish);
+                        (!publish || row.dataset.published === publish) &&
+                        (!deadline || row.dataset.deadline === deadline);
 
                     row.classList.toggle('d-none', !match);
                     if (match) shown++;
@@ -355,27 +875,49 @@
 
                 if (visibleCount) visibleCount.textContent = shown;
                 if (noResultRow)  noResultRow.classList.toggle('d-none', shown !== 0);
+                highlightCards();
+            }
+
+            function setStatus(value) {
+                statusFilter.value = value;
+                applyFilters();
             }
 
             searchInput.addEventListener('input', applyFilters);
             statusFilter.addEventListener('change', applyFilters);
             publishFilter.addEventListener('change', applyFilters);
+            deadlineFilter.addEventListener('change', applyFilters);
+            sortOrder.addEventListener('change', function () { applySort(); applyFilters(); });
 
             resetBtn.addEventListener('click', function () {
                 searchInput.value = '';
                 statusFilter.value = '';
                 publishFilter.value = '';
+                deadlineFilter.value = '';
+                sortOrder.value = 'desc';
+                applySort();
                 applyFilters();
                 searchInput.focus();
             });
 
             // Bấm vào thẻ thống kê để lọc nhanh theo trạng thái
-            document.querySelectorAll('.jp-stat[data-filter]').forEach(card => {
-                card.addEventListener('click', function () {
-                    statusFilter.value = card.dataset.filter;
-                    applyFilters();
+            statCards.forEach(card => {
+                const activate = () => setStatus(card.dataset.filter);
+                card.addEventListener('click', activate);
+                card.addEventListener('keydown', e => {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
                 });
             });
+
+            if (goPending) {
+                goPending.addEventListener('click', function () {
+                    setStatus('Pending');
+                    tbody.closest('.jp-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            }
+
+            applySort();
+            applyFilters();
         })();
     </script>
 }

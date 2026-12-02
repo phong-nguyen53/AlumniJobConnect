@@ -67,4 +67,27 @@ public class JobPostsController : Controller
 
         return View(job);
     }
+    [HttpPost("/Admin/JobPosts/{id:int}/Reject",
+    Name = "AdminRejectJobPost")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Reject(int id)
+    {
+        var now = DateTime.Now;
+
+        var updated = await _context.JobPosts
+            .Where(job =>
+                job.JobPostId == id &&
+                job.ApprovalStatus == "Pending")
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(job => job.ApprovalStatus, "Rejected")
+                .SetProperty(job => job.IsPublished, false)
+                .SetProperty(job => job.UpdatedAt, now));
+
+        TempData[updated == 0 ? "JobPostError" : "JobPostSuccess"] =
+            updated == 0
+                ? "Tin không tồn tại hoặc đã được xử lý."
+                : "Đã từ chối tin tuyển dụng.";
+
+        return RedirectToRoute("AdminJobPosts");
+    }
 }

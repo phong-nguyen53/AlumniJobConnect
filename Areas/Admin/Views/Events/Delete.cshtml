@@ -1,0 +1,60 @@
+﻿@model AlumniJobConnect.Models.Event
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Xóa sự kiện";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+            <h2 class="fw-bold text-danger mb-3">
+                Xóa sự kiện
+            </h2>
+
+            <div class="alert alert-warning">
+                Bạn có chắc chắn muốn xóa sự kiện này?
+                Sau khi xóa, bạn không thể khôi phục bằng giao diện.
+            </div>
+
+            <dl class="row mb-4">
+                <dt class="col-sm-3">Tên sự kiện</dt>
+                <dd class="col-sm-9">@Model.EventName</dd>
+
+                <dt class="col-sm-3">Địa điểm</dt>
+                <dd class="col-sm-9">@Model.Location</dd>
+
+                <dt class="col-sm-3">Bắt đầu</dt>
+                <dd class="col-sm-9">
+                    @Model.StartAt.ToString("dd/MM/yyyy HH:mm")
+                </dd>
+
+                <dt class="col-sm-3">Trạng thái</dt>
+                <dd class="col-sm-9">@Model.EventStatus</dd>
+            </dl>
+
+            <form asp-area="Admin"
+                  asp-controller="Events"
+                  asp-action="Delete"
+                  asp-route-id="@Model.EventId"
+                  method="post">
+
+                <input type="hidden" name="id" value="@Model.EventId" />
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-danger px-4">
+                        Xác nhận xóa
+                    </button>
+
+                    <a asp-area="Admin"
+                       asp-controller="Events"
+                       asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Quay lại
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

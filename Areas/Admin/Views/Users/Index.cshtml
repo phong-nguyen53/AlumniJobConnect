@@ -29,84 +29,240 @@
 }
 
 <style>
-    .users-page .page-header {
-        background: linear-gradient(135deg, #0d6efd 0%, #4f46e5 100%);
-        color: #fff;
-        border-radius: 1rem;
+    .users-page {
+        --up-radius: 1rem;
+        --up-border: #e9ecf3;
+        --up-muted: #6b7280;
+        --up-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .08);
+        --up-shadow-hover: 0 12px 28px rgba(16, 24, 40, .12);
     }
 
-        .users-page .page-header .stat-pill {
-            background: rgba(255, 255, 255, .18);
+        /* ---------- Header ---------- */
+        .users-page .page-header {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #7c3aed 100%);
+            color: #fff;
+            border-radius: var(--up-radius);
+        }
+
+            .users-page .page-header::before,
+            .users-page .page-header::after {
+                content: "";
+                position: absolute;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, .08);
+                pointer-events: none;
+            }
+
+            .users-page .page-header::before {
+                width: 220px;
+                height: 220px;
+                top: -90px;
+                right: -50px;
+            }
+
+            .users-page .page-header::after {
+                width: 140px;
+                height: 140px;
+                bottom: -70px;
+                right: 180px;
+            }
+
+            .users-page .page-header > * {
+                position: relative;
+                z-index: 1;
+            }
+
+        .users-page .stat-box {
+            background: rgba(255, 255, 255, .16);
+            border: 1px solid rgba(255, 255, 255, .22);
+            backdrop-filter: blur(4px);
+            border-radius: .85rem;
+            padding: .55rem 1rem;
+            min-width: 112px;
+            text-align: center;
+        }
+
+            .users-page .stat-box .num {
+                font-size: 1.4rem;
+                font-weight: 700;
+                line-height: 1.1;
+            }
+
+            .users-page .stat-box .lbl {
+                font-size: .75rem;
+                opacity: .85;
+            }
+
+        /* ---------- Toolbar ---------- */
+        .users-page .toolbar {
+            background: #fff;
+            border: 1px solid var(--up-border);
+            border-radius: var(--up-radius);
+            box-shadow: var(--up-shadow);
+        }
+
+            .users-page .toolbar .form-control,
+            .users-page .toolbar .form-select {
+                border-radius: .6rem;
+                border-color: #dfe3ec;
+            }
+
+                .users-page .toolbar .form-control:focus,
+                .users-page .toolbar .form-select:focus {
+                    border-color: #6366f1;
+                    box-shadow: 0 0 0 .2rem rgba(99, 102, 241, .15);
+                }
+
+            .users-page .toolbar .btn {
+                border-radius: .6rem;
+            }
+
+        /* ---------- Card ---------- */
+        .users-page .user-card {
+            border: 1px solid var(--up-border);
+            border-radius: var(--up-radius);
+            box-shadow: var(--up-shadow);
+            overflow: hidden;
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+
+            .users-page .user-card::before {
+                content: "";
+                display: block;
+                height: 4px;
+                background: var(--accent, #cbd5e1);
+            }
+
+            .users-page .user-card:hover {
+                transform: translateY(-3px);
+                box-shadow: var(--up-shadow-hover);
+            }
+
+            .users-page .user-card.is-inactive .card-body {
+                opacity: .82;
+            }
+
+            .users-page .user-card.accent-admin {
+                --accent: #ef4444;
+            }
+
+            .users-page .user-card.accent-alumni {
+                --accent: #3b82f6;
+            }
+
+            .users-page .user-card.accent-employer {
+                --accent: #f59e0b;
+            }
+
+        .users-page .avatar {
+            width: 52px;
+            height: 52px;
+            font-size: 1.2rem;
+            box-shadow: 0 0 0 4px #fff, 0 0 0 5px var(--up-border);
+        }
+
+        .users-page .role-admin {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .users-page .role-alumni {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .users-page .role-employer {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .users-page .role-none {
+            background: #e5e7eb;
+            color: #4b5563;
+        }
+
+        .users-page .role-badge {
+            font-size: .75rem;
+            font-weight: 600;
+            padding: .4rem .75rem;
+        }
+
+        .users-page .status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            font-size: .78rem;
+            font-weight: 600;
+            padding: .15rem .6rem;
             border-radius: 999px;
-            padding: .35rem .9rem;
-            font-size: .875rem;
-            white-space: nowrap;
         }
 
-    .users-page .filter-card,
-    .users-page .user-card {
-        border-radius: 1rem;
-    }
+            .users-page .status-chip.on {
+                background: #dcfce7;
+                color: #15803d;
+            }
 
-    .users-page .user-card {
-        transition: transform .15s ease, box-shadow .15s ease;
-    }
+            .users-page .status-chip.off {
+                background: #f1f5f9;
+                color: #64748b;
+            }
 
-        .users-page .user-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 .75rem 1.5rem rgba(16, 24, 40, .12) !important;
+        .users-page .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
         }
 
-    .users-page .avatar {
-        width: 48px;
-        height: 48px;
-        font-size: 1.15rem;
-    }
+        .users-page .info-box {
+            background: #f8fafc;
+            border-radius: .75rem;
+            padding: .75rem .9rem;
+        }
 
-    .users-page .role-admin {
-        background: #fee2e2;
-        color: #b91c1c;
-    }
+        .users-page .info-row {
+            display: flex;
+            gap: .6rem;
+            align-items: flex-start;
+            font-size: .85rem;
+            padding: .2rem 0;
+        }
 
-    .users-page .role-alumni {
-        background: #dbeafe;
-        color: #1d4ed8;
-    }
+        .users-page .info-label {
+            width: 78px;
+            flex-shrink: 0;
+            color: var(--up-muted);
+        }
 
-    .users-page .role-employer {
-        background: #fef3c7;
-        color: #b45309;
-    }
+        .users-page .actions {
+            border-top: 1px dashed var(--up-border);
+        }
 
-    .users-page .role-none {
-        background: #e5e7eb;
-        color: #4b5563;
-    }
+            .users-page .actions .btn {
+                border-radius: .55rem;
+                font-weight: 500;
+            }
 
-    .users-page .info-row {
-        display: flex;
-        gap: .6rem;
-        align-items: flex-start;
-        font-size: .875rem;
-    }
+        /* ---------- Empty ---------- */
+        .users-page .empty-state {
+            border: 2px dashed #d7dce6;
+            border-radius: var(--up-radius);
+            background: #fff;
+        }
 
-    .users-page .info-label {
-        width: 88px;
-        flex-shrink: 0;
-        color: #6c757d;
-    }
-
-    .users-page .status-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        display: inline-block;
+    @@media (max-width: 575.98px) {
+        .users-page .stat-box {
+            flex: 1 1 0;
+            min-width: 0;
+        }
     }
 </style>
 
 <div class="container-fluid py-4 users-page">
 
-    @* ===== Tiêu đề trang ===== *@
+    @* ===== Header ===== *@
     <div class="page-header p-4 mb-4 shadow-sm">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
@@ -114,20 +270,29 @@
                 <p class="mb-0 opacity-75 small">Quản lý tài khoản quản trị viên, sinh viên / cựu sinh viên và doanh nghiệp.</p>
             </div>
 
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <span class="stat-pill">@Model.Count tài khoản</span>
-                <span class="stat-pill">@activeCount đang hoạt động</span>
-                <span class="stat-pill">@inactiveCount đã tắt</span>
+            <div class="d-flex flex-wrap gap-2">
+                <div class="stat-box">
+                    <div class="num">@Model.Count</div>
+                    <div class="lbl">Tài khoản</div>
+                </div>
+                <div class="stat-box">
+                    <div class="num">@activeCount</div>
+                    <div class="lbl">Đang hoạt động</div>
+                </div>
+                <div class="stat-box">
+                    <div class="num">@inactiveCount</div>
+                    <div class="lbl">Đã tắt</div>
+                </div>
             </div>
         </div>
     </div>
 
-    @* ===== Bộ lọc ===== *@
-    <div class="card filter-card border-0 shadow-sm mb-4">
-        <div class="card-body p-3 p-md-4">
-            <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
-                <form method="get" action="@usersUrl" class="row g-2 align-items-end flex-grow-1" style="max-width: 560px;">
-                    <div class="col-12 col-sm">
+    @* ===== Thanh lọc ===== *@
+    <div class="toolbar p-3 mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-lg">
+                <form method="get" action="@usersUrl" class="row g-2 align-items-end">
+                    <div class="col-12 col-md-5">
                         <label for="role" class="form-label small fw-semibold text-muted mb-1">Vai trò</label>
                         <select id="role" name="role" class="form-select">
                             <option value="">Tất cả vai trò</option>
@@ -137,13 +302,20 @@
                         </select>
                     </div>
 
-                    <div class="col-12 col-sm-auto d-flex gap-2">
+                    <div class="col-12 col-md-auto d-flex gap-2">
                         <button type="submit" class="btn btn-primary px-4">Lọc</button>
                         <a class="btn btn-outline-secondary" href="@usersUrl">Đặt lại</a>
                     </div>
                 </form>
+            </div>
 
-                <a class="btn btn-success text-nowrap px-4" href="@Url.RouteUrl("AdminCreateUser")">
+            <div class="col-12 col-md-6 col-lg-4">
+                <label for="userSearch" class="form-label small fw-semibold text-muted mb-1">Tìm nhanh trong danh sách</label>
+                <input id="userSearch" type="search" class="form-control" placeholder="Nhập tên, email hoặc số điện thoại..." autocomplete="off" />
+            </div>
+
+            <div class="col-12 col-md-auto ms-md-auto">
+                <a class="btn btn-success text-nowrap px-4 w-100" href="@Url.RouteUrl("AdminCreateUser")">
                     + Thêm tài khoản
                 </a>
             </div>
@@ -153,28 +325,32 @@
     @* ===== Thông báo ===== *@
     @if (TempData["UserSuccess"] is string success)
     {
-        <div class="alert alert-success border-0 shadow-sm" role="status">@success</div>
+        <div class="alert alert-success border-0 shadow-sm alert-dismissible fade show" role="status">
+            @success
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
     }
 
     @if (TempData["UserError"] is string error)
     {
-        <div class="alert alert-warning border-0 shadow-sm" role="alert">@error</div>
+        <div class="alert alert-warning border-0 shadow-sm alert-dismissible fade show" role="alert">
+            @error
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
     }
 
     @* ===== Danh sách ===== *@
     @if (Model.Count == 0)
     {
-        <div class="card border-0 shadow-sm">
-            <div class="card-body text-center text-muted py-5">
-                <div class="fs-1 mb-2" aria-hidden="true">📭</div>
-                <p class="mb-3">Không có tài khoản phù hợp với bộ lọc.</p>
-                <a class="btn btn-outline-primary btn-sm" href="@usersUrl">Xem tất cả tài khoản</a>
-            </div>
+        <div class="empty-state text-center text-muted py-5 px-3">
+            <div class="fs-1 mb-2" aria-hidden="true">📭</div>
+            <p class="mb-3">Không có tài khoản phù hợp với bộ lọc.</p>
+            <a class="btn btn-outline-primary btn-sm" href="@usersUrl">Xem tất cả tài khoản</a>
         </div>
     }
     else
     {
-        <div class="row g-3">
+        <div class="row g-3" id="userGrid">
             @foreach (var user in Model)
             {
                 var name = string.IsNullOrWhiteSpace(user.FullName)
@@ -189,15 +365,17 @@
                 .ToArray();
 
                 var isAdmin = roleNames.Contains("Admin");
-                var avatarClass = RoleClass(roleNames.FirstOrDefault() ?? "");
-                var statusClass = user.IsActive ? "text-success" : "text-secondary";
-                var dotClass = user.IsActive ? "bg-success" : "bg-secondary";
+                var primaryRole = roleNames.FirstOrDefault() ?? "";
+                var avatarClass = RoleClass(primaryRole);
+                var accentClass = "accent-" + primaryRole.ToLowerInvariant();
                 var statusText = user.IsActive ? "Đang hoạt động" : "Đã tắt";
+                var searchText = $"{name} {user.Email} {user.Phone}".ToLowerInvariant();
 
-                <div class="col-12 col-md-6 col-xl-4">
-                    <article class="card user-card border-0 shadow-sm h-100">
+                <div class="col-12 col-md-6 col-xl-4 user-item" data-search="@searchText">
+                    <article class="card user-card h-100 @accentClass @(user.IsActive ? "" : "is-inactive")">
                         <div class="card-body p-4 d-flex flex-column">
 
+                            @* --- Thông tin chính --- *@
                             <div class="d-flex align-items-center gap-3 mb-3">
                                 <span class="avatar d-inline-flex align-items-center justify-content-center rounded-circle fw-bold flex-shrink-0 @avatarClass"
                                       aria-hidden="true">
@@ -206,34 +384,34 @@
 
                                 <div class="flex-grow-1 text-break">
                                     <h2 class="h6 fw-bold mb-1">@name</h2>
-                                    <span class="small @statusClass">
-                                        <span class="status-dot @dotClass me-1"></span>@statusText
+                                    <span class="status-chip @(user.IsActive ? "on" : "off")">
+                                        <span class="status-dot"></span>@statusText
                                     </span>
                                 </div>
                             </div>
 
+                            @* --- Vai trò --- *@
                             <div class="d-flex flex-wrap gap-1 mb-3">
-                                @foreach (var role in roleNames.Select(r => new { Name = r, Label = RoleLabel(r) }))
+                                @foreach (var role in roleNames)
                                 {
-                                    <span class="badge rounded-pill fw-semibold px-3 py-2 @RoleClass(role.Name)">@role.Label</span>
+                                    <span class="badge rounded-pill role-badge @RoleClass(role)">@RoleLabel(role)</span>
                                 }
 
                                 @if (roleNames.Length == 0)
                                 {
-                                    <span class="badge rounded-pill fw-semibold px-3 py-2 role-none">Chưa có vai trò</span>
+                                    <span class="badge rounded-pill role-badge role-none">Chưa có vai trò</span>
                                 }
                             </div>
 
-                            <div class="d-flex flex-column gap-2 mb-4">
+                            @* --- Chi tiết liên hệ --- *@
+                            <div class="info-box mb-4">
                                 <div class="info-row">
                                     <span class="info-label">Email</span>
                                     <span class="text-break">@user.Email</span>
                                 </div>
                                 <div class="info-row">
                                     <span class="info-label">Điện thoại</span>
-                                    <span>
-                                        @(string.IsNullOrWhiteSpace(user.Phone) ? "Chưa cập nhật" : user.Phone)
-                                    </span>
+                                    <span>@(string.IsNullOrWhiteSpace(user.Phone) ? "Chưa cập nhật" : user.Phone)</span>
                                 </div>
                                 <div class="info-row">
                                     <span class="info-label">Ngày tạo</span>
@@ -241,11 +419,13 @@
                                 </div>
                             </div>
 
-                            <div class="d-flex flex-wrap align-items-center gap-2 border-top pt-3 mt-auto">
-                                <a class="btn btn-outline-primary btn-sm px-3"
+                            @* --- Hành động --- *@
+                            <div class="actions d-flex flex-wrap align-items-center gap-2 pt-3 mt-auto">
+                                <a class="btn btn-primary btn-sm px-3"
                                    href="@Url.RouteUrl("AdminEditUser", new { id = user.UserId })">
                                     Sửa
                                 </a>
+
                                 @if (!isAdmin && user.IsActive)
                                 {
                                     <form method="post"
@@ -253,13 +433,14 @@
                                           class="m-0"
                                           onsubmit="return confirm('Cấp toàn quyền quản trị cho tài khoản này?');">
                                         @Html.AntiForgeryToken()
-                                        <input type="hidden" name="currentRole" value="@selectedRole">
+                                        <input type="hidden" name="currentRole" value="@selectedRole" />
 
                                         <button type="submit" class="btn btn-outline-warning btn-sm">
                                             Cấp quyền quản trị
                                         </button>
                                     </form>
                                 }
+
                                 @if (isAdmin && roleNames.Any(role => role != "Admin"))
                                 {
                                     <form method="post"
@@ -273,13 +454,28 @@
                                         </button>
                                     </form>
                                 }
+
                                 @if (!isAdmin)
                                 {
                                     <form method="post"
-                                          action="@Url.RouteUrl("AdminDeleteUser", new { id = user.UserId })"
+                                          action="@Url.RouteUrl("AdminSetUserActive", new { id = user.UserId })"
                                           class="m-0"
-                                          onsubmit="return confirm('Bạn có chắc muốn xóa tài khoản này?');">
+                                          onsubmit="return confirm('Bạn có chắc muốn @(user.IsActive ? "khóa" : "mở khóa") tài khoản này?');">
                                         @Html.AntiForgeryToken()
+                                        <input type="hidden" name="active" value="@(user.IsActive ? "false" : "true")" />
+
+                                        <button type="submit"
+                                                class="btn btn-sm px-3 @(user.IsActive ? "btn-outline-secondary" : "btn-outline-success")">
+                                            @(user.IsActive ? "Khóa tài khoản" : "Mở khóa")
+                                        </button>
+                                    </form>
+
+                                    <form method="post"
+                                          action="@Url.RouteUrl("AdminDeleteUser", new { id = user.UserId })"
+                                          class="m-0 ms-auto"
+                                          onsubmit="return confirm('XÓA VĨNH VIỄN tài khoản cùng hồ sơ, đơn ứng tuyển, hội thoại và dữ liệu liên quan? Nếu là doanh nghiệp, tin tuyển dụng và các đơn ứng tuyển vào tin đó cũng bị xóa. Không thể hoàn tác sau khi thành công.');">
+                                        @Html.AntiForgeryToken()
+
                                         <button type="submit" class="btn btn-outline-danger btn-sm px-3">
                                             Xóa
                                         </button>
@@ -291,5 +487,38 @@
                 </div>
             }
         </div>
+
+        <div id="noSearchResult" class="empty-state text-center text-muted py-5 px-3 d-none">
+            <div class="fs-1 mb-2" aria-hidden="true">🔍</div>
+            <p class="mb-0">Không tìm thấy tài khoản khớp với từ khóa.</p>
+        </div>
     }
 </div>
+
+<script>
+    (function () {
+        var input = document.getElementById('userSearch');
+        var items = document.querySelectorAll('#userGrid .user-item');
+        var empty = document.getElementById('noSearchResult');
+        if (!input || !items.length) return;
+
+        function normalize(s) {
+            return (s || '').toLowerCase()
+                .normalize('NFD').replace(/[̀-ͯ]/g, '')
+                .replace(/đ/g, 'd');
+        }
+
+        input.addEventListener('input', function () {
+            var q = normalize(input.value.trim());
+            var visible = 0;
+
+            items.forEach(function (el) {
+                var match = !q || normalize(el.getAttribute('data-search')).indexOf(q) !== -1;
+                el.classList.toggle('d-none', !match);
+                if (match) visible++;
+            });
+
+            if (empty) empty.classList.toggle('d-none', visible !== 0);
+        });
+    })();
+</script>
