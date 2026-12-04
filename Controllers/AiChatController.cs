@@ -68,7 +68,7 @@ public partial class AiChatController : Controller
     }
 
     private const string Instructions = """
-        Bạn là Trợ lý AI AlumniJobConnect. Người dùng hỏi, bạn trả lời bằng tiếng Việt,
+        Bạn là Trợ lý AI VinhUni Connect. Người dùng hỏi, bạn trả lời bằng tiếng Việt,
         tự nhiên, ngắn gọn. Không tự bắt đầu phỏng vấn.
         Tra cứu bằng công cụ cho mỗi lượt. Hiểu câu hỏi tiếp nối dựa trên lịch sử.
         Chỉ khẳng định thông tin doanh nghiệp/tuyển dụng có trong kết quả công cụ.

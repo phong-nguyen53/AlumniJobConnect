@@ -14,18 +14,32 @@
         background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);
     }
 
-    .ajc-hero::before,
-    .ajc-hero::after {
-        content: "";
-        position: absolute;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, .12);
-    }
+        .ajc-hero::before,
+        .ajc-hero::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .12);
+        }
 
-    .ajc-hero::before { width: 260px; height: 260px; top: -90px; right: -60px; }
-    .ajc-hero::after  { width: 160px; height: 160px; bottom: -70px; right: 160px; }
+        .ajc-hero::before {
+            width: 260px;
+            height: 260px;
+            top: -90px;
+            right: -60px;
+        }
 
-    .ajc-hero > * { position: relative; z-index: 1; }
+        .ajc-hero::after {
+            width: 160px;
+            height: 160px;
+            bottom: -70px;
+            right: 160px;
+        }
+
+        .ajc-hero > * {
+            position: relative;
+            z-index: 1;
+        }
 
     .ajc-search {
         max-width: 520px;
@@ -34,14 +48,16 @@
         box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .15);
     }
 
-    .ajc-search .form-control,
-    .ajc-search .input-group-text {
-        border: 0;
-        padding-top: .8rem;
-        padding-bottom: .8rem;
-    }
+        .ajc-search .form-control,
+        .ajc-search .input-group-text {
+            border: 0;
+            padding-top: .8rem;
+            padding-bottom: .8rem;
+        }
 
-    .ajc-search .form-control:focus { box-shadow: none; }
+            .ajc-search .form-control:focus {
+                box-shadow: none;
+            }
 
     .ajc-card {
         border: 1px solid rgba(0, 0, 0, .06);
@@ -49,11 +65,11 @@
         transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
     }
 
-    .ajc-card:hover {
-        transform: translateY(-6px);
-        border-color: rgba(13, 110, 253, .35);
-        box-shadow: 0 1rem 2rem rgba(13, 110, 253, .15) !important;
-    }
+        .ajc-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(13, 110, 253, .35);
+            box-shadow: 0 1rem 2rem rgba(13, 110, 253, .15) !important;
+        }
 
     .ajc-avatar {
         width: 60px;
@@ -69,12 +85,29 @@
         box-shadow: 0 .4rem .8rem rgba(0, 0, 0, .15);
     }
 
-    .ajc-av-0 { background: linear-gradient(135deg, #0d6efd, #6ea8fe); }
-    .ajc-av-1 { background: linear-gradient(135deg, #6610f2, #a370f7); }
-    .ajc-av-2 { background: linear-gradient(135deg, #d63384, #f08bb9); }
-    .ajc-av-3 { background: linear-gradient(135deg, #fd7e14, #ffb066); }
-    .ajc-av-4 { background: linear-gradient(135deg, #198754, #6fd6a4); }
-    .ajc-av-5 { background: linear-gradient(135deg, #0dcaf0, #6edff6); }
+    .ajc-av-0 {
+        background: linear-gradient(135deg, #0d6efd, #6ea8fe);
+    }
+
+    .ajc-av-1 {
+        background: linear-gradient(135deg, #6610f2, #a370f7);
+    }
+
+    .ajc-av-2 {
+        background: linear-gradient(135deg, #d63384, #f08bb9);
+    }
+
+    .ajc-av-3 {
+        background: linear-gradient(135deg, #fd7e14, #ffb066);
+    }
+
+    .ajc-av-4 {
+        background: linear-gradient(135deg, #198754, #6fd6a4);
+    }
+
+    .ajc-av-5 {
+        background: linear-gradient(135deg, #0dcaf0, #6edff6);
+    }
 
     .ajc-name {
         display: -webkit-box;
@@ -91,11 +124,11 @@
         padding: .4rem .85rem;
     }
 
-    .ajc-badge.is-empty {
-        background: #f1f3f5;
-        color: #868e96;
-        font-style: italic;
-    }
+        .ajc-badge.is-empty {
+            background: #f1f3f5;
+            color: #868e96;
+            font-style: italic;
+        }
 
     .ajc-btn {
         border-radius: 50rem;
@@ -103,8 +136,14 @@
         padding-right: 1.1rem;
     }
 
-    .ajc-btn .ajc-arrow { display: inline-block; transition: transform .2s ease; }
-    .ajc-card:hover .ajc-arrow { transform: translateX(4px); }
+        .ajc-btn .ajc-arrow {
+            display: inline-block;
+            transition: transform .2s ease;
+        }
+
+    .ajc-card:hover .ajc-arrow {
+        transform: translateX(4px);
+    }
 
     .ajc-empty {
         border: 2px dashed #dee2e6;
@@ -117,7 +156,7 @@
 
     <header class="ajc-hero mb-5">
         <span class="badge rounded-pill bg-white text-primary fw-semibold mb-3 px-3 py-2">
-            AlumniJobConnect
+            VinhUni Connect
         </span>
         <h1 class="display-6 fw-bold mb-2">Doanh nghiệp</h1>
         <p class="lead mb-4 opacity-75">

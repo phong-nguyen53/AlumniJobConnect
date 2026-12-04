@@ -180,7 +180,7 @@ public partial class AiInterviewController : Controller
                       "Không hỏi thêm câu mới.";
 
             var instructions = """
-                Bạn là trợ lý luyện phỏng vấn của AlumniJobConnect.
+                Bạn là trợ lý luyện phỏng vấn của VinhUni Connect.
                 Trả lời bằng tiếng Việt dễ hiểu, ngắn gọn, văn bản thuần.
                 Đây là luyện tập, bạn không đại diện doanh nghiệp tuyển dụng.
                 Hỏi sát mô tả công việc và yêu cầu của vị trí được cung cấp.

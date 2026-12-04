@@ -33,8 +33,10 @@
             throw new Error(data?.error || 'Không tải được dữ liệu. Kiểm tra kết nối và cấu hình bảng lịch sử.');
         return data;
     }
-    const headers = () => ({ 'Content-Type': 'application/json',
-        'RequestVerificationToken': form.querySelector('[name="__RequestVerificationToken"]').value });
+    const headers = () => ({
+        'Content-Type': 'application/json',
+        'RequestVerificationToken': form.querySelector('[name="__RequestVerificationToken"]').value
+    });
     function fit() {
         question.style.height = 'auto';
         question.style.height = Math.min(question.scrollHeight, 150) + 'px';
@@ -46,7 +48,7 @@
         const icon = document.createElement('div'); icon.className = 'aichat-welcome-icon'; icon.textContent = '✦';
         const heading = document.createElement('h3'); heading.textContent = 'Hôm nay, bạn đang tìm cơ hội nào?';
         const text = document.createElement('p');
-        text.textContent = 'Mình có thể tra cứu doanh nghiệp, công việc, mức lương và yêu cầu tuyển dụng trên AlumniJobConnect. Bạn chỉ cần đặt câu hỏi.';
+        text.textContent = 'Mình có thể tra cứu doanh nghiệp, công việc, mức lương và yêu cầu tuyển dụng trên VinhUni Connect. Bạn chỉ cần đặt câu hỏi.';
         const tags = document.createElement('div'); tags.className = 'aichat-capabilities';
         ['Thông tin doanh nghiệp', 'Tìm việc phù hợp', 'Yêu cầu tuyển dụng'].forEach(value => {
             const tag = document.createElement('span'); tag.textContent = value; tags.append(tag);
@@ -154,8 +156,10 @@
         const typing = makeMessage('assistant', 'Đang tra cứu dữ liệu…');
         log.append(pending, typing); timeline.scrollTop = timeline.scrollHeight;
         try {
-            const data = await request(app.dataset.send, { method: 'POST', headers: headers(),
-                body: JSON.stringify({ message, conversationId }) });
+            const data = await request(app.dataset.send, {
+                method: 'POST', headers: headers(),
+                body: JSON.stringify({ message, conversationId })
+            });
             if (!data.reply || !data.conversationId) throw new Error('Chưa nhận được câu trả lời đã lưu.');
             conversationId = data.conversationId; title.textContent = data.title;
             typing.remove(); log.append(makeMessage('assistant', data.reply, data.sources));
