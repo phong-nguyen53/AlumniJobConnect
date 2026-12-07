@@ -1,3 +1,4 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @model AlumniJobConnect.Features.EmploymentSurveys.SurveyResultsPage
 @using AlumniJobConnect.Features.EmploymentSurveys
 @using System.Globalization
@@ -8,7 +9,7 @@
 }
 <link rel="stylesheet" href="~/admin/assets/css/employment-surveys.css" asp-append-version="true" />
 <div class="es-page">
-    <a class="es-text-link" asp-action="Index">← Danh sách khảo sát</a>
+    <a class="es-text-link" asp-action="Index" asp-route-surveyType="@s.SurveyType">← Danh sách khảo sát</a>
     <div class="es-heading"><div><span class="es-eyebrow">KẾT QUẢ KHẢO SÁT</span><h1>@s.Title</h1><p>@s.TargetCourseName · @s.StartsOn.ToString("dd/MM/yyyy") – @s.EndsOn.ToString("dd/MM/yyyy")</p></div><span class="es-badge @(s.IsOpen ? "es-green":"")">@s.State</span></div>
     @if(TempData["SurveySuccess"] is string ok){<div class="es-success" role="status">@ok</div>}
     @if(TempData["SurveyError"] is string error){<div class="es-validation" role="alert">@error</div>}
@@ -21,10 +22,13 @@
     </div>
     <div class="es-metrics">
         <div class="es-metric"><span>Đã phản hồi</span><strong>@Model.Responded / @Model.Total</strong><small>@SurveyLabels.Percent(Model.Responded,Model.Total)% người được mời</small></div>
+        @if(s.SurveyType == "Employment") {
         <div class="es-metric"><span>Đã có việc</span><strong>@SurveyLabels.Percent(Model.Employed,Model.Responded)%</strong><small>@Model.Employed / @Model.Responded người phản hồi</small></div>
         <div class="es-metric"><span>Làm đúng ngành</span><strong>@SurveyLabels.Percent(Model.Related,Model.Employed)%</strong><small>@Model.Related / @Model.Employed người có việc</small></div>
-        <div class="es-metric"><span>Cần hỗ trợ tìm việc</span><strong>@Model.NeedSupport</strong><small>Trong số người đã phản hồi</small></div>
+        }
+        <div class="es-metric"><span>Cần hỗ trợ thêm</span><strong>@Model.NeedSupport</strong><small>Trong số người đã phản hồi</small></div>
     </div>
+    @if(s.SurveyType == "Employment") {
     <div class="es-grid-two es-section">
         <section class="es-panel es-chart"><h2>Tình trạng việc làm</h2>
             @foreach(var pair in SurveyLabels.Statuses){
@@ -43,15 +47,32 @@
             <p class="es-muted">Không cung cấp thu nhập: @Model.Participants.Count(p=>p.EmploymentStatus=="Employed" && p.SalaryRange==null) người. Chưa phản hồi: @(Model.Total-Model.Responded) người.</p>
         </section>
     </div>
+    } else {
+        <div class="es-grid-two es-section">
+        @foreach(var q in SurveyTemplates.Questions(s.SurveyType)) {
+            <section class="es-panel es-chart">
+                <h2>@q.Label</h2>
+                @foreach(var option in q.Options) {
+                    var count=Model.Participants.Count(p=>p.HasResponded && SurveyTemplates.Value(p.AnswerJson,q.Key)==option);
+                    var percent=SurveyLabels.Percent(count,Model.Responded);
+                    <div class="es-bar-row"><div><span>@option</span><strong>@count · @percent%</strong></div>
+                        <div class="es-bar-track"><span style="width:@(percent.ToString(CultureInfo.InvariantCulture))%"></span></div>
+                    </div>
+                }
+                <p class="es-muted">Mẫu số: @Model.Responded người đã trả lời.</p>
+            </section>
+        }
+        </div>
+    }
     <section class="es-panel es-section"><div class="es-panel-heading"><h2>Danh sách người nhận</h2><form asp-action="Results" method="get" class="es-filter"><input name="id" type="hidden" value="@s.SurveyId"/>
         <select name="filter" aria-label="Lọc người nhận">
             @foreach(var f in new[]{("all","Tất cả"),("responded","Đã trả lời"),("missing","Chưa trả lời"),("support","Cần hỗ trợ")}){
                 if(f.Item1==Model.Filter){<option value="@f.Item1" selected>@f.Item2</option>}else{<option value="@f.Item1">@f.Item2</option>}
             }
         </select><button class="es-button es-outline" type="submit">Lọc</button></form></div>
-        <div class="es-table-wrap"><table class="es-table"><thead><tr><th>Cựu sinh viên</th><th>Khóa</th><th>Tình trạng</th><th>Hỗ trợ</th><th></th></tr></thead><tbody>
+        <div class="es-table-wrap"><table class="es-table"><thead><tr><th>Người nhận</th><th>Khóa</th><th>Tình trạng</th><th>Hỗ trợ</th><th></th></tr></thead><tbody>
         @foreach(var p in Model.FilteredParticipants){<tr><td><strong>@p.FullName</strong><small>@p.Email · @(p.StudentCode??"Chưa có mã SV")</small></td><td>@p.CourseName</td>
-            <td>@(p.HasResponded ? SurveyLabels.Status(p.EmploymentStatus!) : "Chưa trả lời")</td><td>@(p.HasResponded ? (p.NeedsSupport==true ? "Có":"Không") : "—")</td>
+            <td>@(p.HasResponded ? (s.SurveyType == "Employment" ? SurveyLabels.Status(p.EmploymentStatus!) : "Đã trả lời") : "Chưa trả lời")</td><td>@(p.HasResponded ? (p.NeedsSupport==true ? "Có":"Không") : "—")</td>
             <td>@if(p.HasResponded){<a class="es-text-link" asp-action="Response" asp-route-id="@s.SurveyId" asp-route-userId="@p.UserId">Xem trả lời</a>}</td></tr>}
         @if(!Model.FilteredParticipants.Any()){<tr><td colspan="5" class="es-empty">Không có người nhận phù hợp bộ lọc.</td></tr>}
         </tbody></table></div>

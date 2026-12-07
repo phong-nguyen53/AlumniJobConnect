@@ -1,0 +1,66 @@
+@model AlumniJobConnect.Features.EmploymentSurveys.SurveyAnswerPage
+@using AlumniJobConnect.Features.EmploymentSurveys
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = Model.Survey.Title;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var open = Model.Survey.IsOpen;
+    var questions = SurveyTemplates.Questions(Model.Survey.SurveyType);
+}
+<link rel="stylesheet" href="~/assets/css/employment-surveys.css" asp-append-version="true" />
+<div class="es-page es-form-page">
+    <a class="es-back" asp-action="Index">← Khảo sát của tôi</a>
+    <header class="es-hero es-hero-compact">
+        <span class="es-eyebrow">@SurveyTemplates.Label(Model.Survey.SurveyType)</span>
+        <h1>@Model.Survey.Title</h1>
+        <p>@Model.Survey.StartsOn.ToString("dd/MM/yyyy") – hết ngày @Model.Survey.EndsOn.ToString("dd/MM/yyyy") · @Model.Survey.State</p>
+    </header>
+    @if(TempData["SurveySuccess"] is string message) { <div class="es-success" role="status">@message</div> }
+    @if(!open) { <div class="es-note">Đợt khảo sát chưa mở, đã đóng hoặc hết hạn. Bạn có thể xem lại câu trả lời đã gửi.</div> }
+    @if(!string.IsNullOrWhiteSpace(Model.Survey.Description)) { <p class="es-pre">@Model.Survey.Description</p> }
+    <form asp-action="Answer" asp-route-id="@Model.Survey.SurveyId" method="post" class="es-panel es-form">
+        <div asp-validation-summary="All" class="es-validation" role="alert"></div>
+        <input asp-for="Input.SurveyId" type="hidden" /><input asp-for="Input.Version" type="hidden" />
+        <fieldset disabled="@(!open)">
+            @foreach(var q in questions) {
+                var chosen = Model.Input.Answers.GetValueOrDefault(q.Key, "");
+                <div class="es-field" style="margin-bottom:24px">
+                    <label for="answer-@q.Key">@q.Label *</label>
+                    <select id="answer-@q.Key" name="Input.Answers[@q.Key]" required>
+                        <option value="">Chọn câu trả lời</option>
+                        @foreach(var option in q.Options) {
+                            if(option == chosen) { <option value="@option" selected>@option</option> }
+                            else { <option value="@option">@option</option> }
+                        }
+                    </select>
+                </div>
+            }
+            <div class="es-field es-check es-check-card">
+                <input asp-for="Input.NeedsSupport" />
+                <label asp-for="Input.NeedsSupport">Tôi muốn được nhà trường liên hệ hỗ trợ thêm</label>
+            </div>
+            <div class="es-field">
+                <label asp-for="Input.Notes">Ý kiến bổ sung / chuyên ngành, công việc mong muốn</label>
+                <textarea asp-for="Input.Notes" rows="4" maxlength="1000" placeholder="Ghi rõ nhu cầu hỗ trợ hoặc lĩnh vực bạn quan tâm..."></textarea>
+                <span asp-validation-for="Input.Notes" class="es-validation"></span>
+            </div>
+            @if(open) { <button class="es-button" type="submit">@(Model.Input.Version > 0 ? "Lưu thay đổi" : "Gửi câu trả lời")</button> }
+        </fieldset>
+        <div class="es-privacy"><div>
+            <p>Câu trả lời chỉ hiển thị cho bạn và quản trị viên. Nội dung không tự ghi đè hồ sơ cá nhân.</p>
+            @if(Model.UpdatedAt.HasValue) { <p>Cập nhật: @Model.UpdatedAt.Value.ToString("dd/MM/yyyy HH:mm") (giờ Việt Nam)</p> }
+        </div></div>
+    </form>
+</div>
+<script>
+(() => {
+    const area = document.getElementById('answer-InterestArea');
+    const specialization = document.getElementById('answer-Specialization');
+    if (!area || !specialization || area.disabled || area.closest('fieldset')?.disabled) return;
+    const update = () => {
+        if (area.value && area.value !== 'Công nghệ thông tin') specialization.value = 'Không theo lĩnh vực CNTT';
+    };
+    area.addEventListener('change', update);
+    update();
+})();
+</script>

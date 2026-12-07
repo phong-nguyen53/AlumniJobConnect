@@ -1,3 +1,4 @@
+@using AlumniJobConnect.Features.EmploymentSurveys
 @model AlumniJobConnect.Features.EmploymentSurveys.SurveyForm
 @using Microsoft.AspNetCore.Mvc.Rendering
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
@@ -31,6 +32,14 @@
       asp-append-version="true" />
 
 <div class="es-page es-form-page">
+    @if (!editing) {
+        <nav class="es-actions" aria-label="Chọn loại khảo sát">
+        @foreach(var type in SurveyTemplates.Types) {
+            <a class="es-button @(type.Key == Model.SurveyType ? "" : "es-outline")"
+               href="@Url.Action("Create", new { area="Admin", surveyType=type.Key })">@type.Value</a>
+        }
+        </nav>
+    }
     <a href="@backUrl" class="es-text-link">
         ← Danh sách khảo sát
     </a>
@@ -38,14 +47,14 @@
     <div class="es-heading">
         <div>
             <span class="es-eyebrow">
-                KHẢO SÁT VIỆC LÀM
+                @SurveyTemplates.Label(Model.SurveyType).ToUpperInvariant()
             </span>
 
             <h1>@ViewData["Title"]</h1>
 
             <p>
                 Đặt thời gian, lựa chọn đối tượng và
-                theo dõi phản hồi của cựu sinh viên.
+                theo dõi phản hồi của người tham gia.
             </p>
         </div>
     </div>
@@ -62,6 +71,7 @@
              role="alert">
         </div>
 
+        <input asp-for="SurveyType" type="hidden" />
         <input asp-for="SurveyId" type="hidden" />
         <input asp-for="Version" type="hidden" />
 
@@ -72,7 +82,7 @@
 
             <input asp-for="Title"
                    maxlength="200"
-                   placeholder="Ví dụ: Khảo sát việc làm cựu sinh viên năm 2026"
+                   placeholder="Nhập tên đợt khảo sát"
                    required />
 
             <span asp-validation-for="Title"
@@ -123,7 +133,7 @@
             </div>
         </div>
 
-        @if (!editing)
+        @if (!editing && Model.SurveyType == "Employment")
         {
             <div class="es-field">
                 <label asp-for="TargetCourseId">
@@ -166,7 +176,7 @@
                 </p>
             </div>
                 }
-        else
+        else if (editing)
         {
             <div class="es-note">
                 <p>
@@ -181,6 +191,21 @@
             </div>
         }
 
+        @if (!editing && Model.SurveyType != "Employment")
+        {
+            <div class="es-note">
+                <strong>Gửi cho tất cả sinh viên đủ điều kiện</strong>
+                <p>Không lọc theo khóa, ngành hoặc chuyên ngành. Danh sách người nhận được chốt khi tạo đợt.</p>
+                <p>Tài khoản Alumni đang hoạt động, có hồ sơ; năm tốt nghiệp chưa có hoặc lớn hơn năm hiện tại. Không gồm tài khoản có quyền Admin hoặc Employer.</p>
+            </div>
+            <section class="es-note">
+                <strong>Mẫu câu hỏi dành cho sinh viên</strong>
+                <ol>
+                @foreach(var q in SurveyTemplates.Questions(Model.SurveyType)) { <li>@q.Label</li> }
+                <li>Nhu cầu hỗ trợ và ý kiến bổ sung.</li>
+                </ol>
+            </section>
+        }
         <div class="es-actions">
             <button type="submit" class="es-button">
                 @(editing

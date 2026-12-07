@@ -23,7 +23,6 @@
     <!-- endinject -->
     <link rel="shortcut icon" href="~/admin/assets/images/favicon.png" />
     <style>
-
         :root {
             --ac-side: 268px;
             --ac-top: 82px;
@@ -598,49 +597,164 @@
     </style>
     @await RenderSectionAsync("Styles", required: false)
 </head>
+
 <body class="ac-admin">
     <a class="ac-skip" href="#admin-content">Đến nội dung chính</a>
     <aside class="ac-sidebar" id="sidebar" aria-label="Menu quản trị">
         <a class="ac-brand" href="@Url.Content("~/Admin")" aria-label="VinhUni Connect – Trang quản trị">
-            <span class="ac-brand-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5-10-5Z" /><path d="M6 11v6c4 3 8 3 12 0v-6M22 9v7" /></svg></span>
-            <span class="ac-brand-text">VinhUni <b>Connect</b><small>ADMIN WORKSPACE</small></span>
+            <span class="ac-brand-symbol">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="m2 9 10-5 10 5-10 5-10-5Z" />
+                    <path d="M6 11v6c4 3 8 3 12 0v-6M22 9v7" />
+                </svg>
+            </span>
+            <span class="ac-brand-text">
+                VinhUni
+                <b>Connect</b>
+                <small>ADMIN WORKSPACE</small>
+            </span>
         </a>
         <div class="ac-side-scroll">
             <ul class="nav">
                 <li class="ac-nav-label">TỔNG QUAN</li>
-                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Trang chủ" href="@Url.Content("~/Admin")" title="Trang chủ"> <i class="mdi mdi-home menu-icon" aria-hidden="true"></i> <span class="menu-title">Trang chủ</span> </a> </li>
-                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Thống kê" href="@Url.Content("~/Admin/Statistics")" title="Thống kê"> <i class="mdi mdi-chart-bar menu-icon" aria-hidden="true"></i> <span class="menu-title">Thống kê</span> </a> </li>
+                <li class="ac-nav-item">
+                    <a class="ac-nav-link" aria-label="Trang chủ" href="@Url.Content("~/Admin")" title="Trang chủ">
+                        <i class="mdi mdi-home menu-icon" aria-hidden="true"></i>
+                        <span class="menu-title">Trang chủ</span>
+                    </a>
+                </li>
+                <li class="ac-nav-item">
+                    <a class="ac-nav-link" aria-label="Thống kê" href="@Url.Content("~/Admin/Statistics")" title="Thống kê">
+                        <i class="mdi mdi-chart-bar menu-icon" aria-hidden="true"></i>
+                        <span class="menu-title">Thống kê</span>
+                    </a>
+                </li>
                 <li class="ac-nav-label">CỘNG ĐỒNG</li>
-                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Người dùng" href="@(Url.RouteUrl("AdminUsers") ?? Url.Content("~/Admin/Users"))" title="Người dùng"> <i class="mdi mdi-account-multiple menu-icon" aria-hidden="true"></i> <span class="menu-title">Người dùng</span> </a> </li>
-                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Hồ sơ sinh viên / cựu sinh viên" href="@Url.Action("Index", "AlumniProfiles", new { area = "Admin" })" title="Hồ sơ sinh viên / cựu sinh viên"> <i class="mdi mdi-account-card-details menu-icon" aria-hidden="true"></i> <span class="menu-title">Hồ sơ sinh viên / cựu sinh viên</span> </a> </li>
-                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Xác minh tốt nghiệp" title="Xác minh tốt nghiệp" href="@Url.Action("Index", "GraduationVerifications", new { area = "Admin" })"> <i class="mdi mdi-school menu-icon" aria-hidden="true"></i> <span class="menu-title">Xác minh tốt nghiệp</span> </a> </li>
-                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Hồ sơ cố vấn" href="@Url.Action("Index", "MentorProfiles", new { area = "Admin" })" title="Hồ sơ cố vấn"> <i class="mdi mdi-account-star menu-icon" aria-hidden="true"></i> <span class="menu-title">Hồ sơ cố vấn</span> </a> </li>
+                <li class="ac-nav-item">
+                    <a class="ac-nav-link" aria-label="Người dùng" href="@(Url.RouteUrl("AdminUsers") ?? Url.Content("~/Admin/Users"))" title="Người dùng">
+                        <i class="mdi mdi-account-multiple menu-icon" aria-hidden="true"></i>
+                        <span class="menu-title">Người dùng</span>
+                    </a>
+                </li>
+                <li class="ac-nav-item">
+                    <a class="ac-nav-link" aria-label="Hồ sơ sinh viên / cựu sinh viên" href="@Url.Action("Index", "AlumniProfiles", new { area = "Admin" })" title="Hồ sơ sinh viên / cựu sinh viên">
+                        <i class="mdi mdi-account-card-details menu-icon" aria-hidden="true"></i>
+                        <span class="menu-title">Hồ sơ sinh viên / cựu sinh viên</span>
+                    </a>
+                </li>
+                <li class="ac-nav-item">
+                    <a class="ac-nav-link" aria-label="Xác minh tốt nghiệp" title="Xác minh tốt nghiệp" href="@Url.Action("Index", "GraduationVerifications", new { area = "Admin" })">
+                        <i class="mdi mdi-school menu-icon" aria-hidden="true"></i>
+                        <span class="menu-title">Xác minh tốt nghiệp</span>
+                    </a>
+                </li>
+                <li class="ac-nav-item">
+                    <a class="ac-nav-link" aria-label="Hồ sơ cố vấn" href="@Url.Action("Index", "MentorProfiles", new { area = "Admin" })" title="Hồ sơ cố vấn">
+                        <i class="mdi mdi-account-star menu-icon" aria-hidden="true"></i>
+                        <span class="menu-title">Hồ sơ cố vấn</span>
+                    </a>
+                </li>
                 <li class="ac-nav-label">TUYỂN DỤNG</li>
-                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Doanh nghiệp" href="@(Url.RouteUrl("AdminCompanies") ?? Url.Content("~/Admin/Companies"))" title="Doanh nghiệp"> <i class="mdi mdi-domain menu-icon" aria-hidden="true"></i> <span class="menu-title">Doanh nghiệp</span> </a> </li>
-                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Ngành nghề" href="@Url.Action("Index", "JobCategories", new { area = "Admin" })" title="Ngành nghề"> <i class="mdi mdi-format-list-bulleted menu-icon" aria-hidden="true"></i> <span class="menu-title">Ngành nghề</span> </a> </li>
-                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Tin tuyển dụng" href="@(Url.RouteUrl("AdminJobPosts") ?? Url.Content("~/Admin/JobPosts"))" title="Tin tuyển dụng"> <i class="mdi mdi-briefcase menu-icon" aria-hidden="true"></i> <span class="menu-title">Tin tuyển dụng</span> </a> </li>
-                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Đơn ứng tuyển" href="@Url.Action("Index", "Applications", new { area = "Admin" })" title="Đơn ứng tuyển"> <i class="mdi mdi-file-document menu-icon" aria-hidden="true"></i> <span class="menu-title">Đơn ứng tuyển</span> </a> </li>
+                <li class="ac-nav-item">
+                    <a class="ac-nav-link" aria-label="Doanh nghiệp" href="@(Url.RouteUrl("AdminCompanies") ?? Url.Content("~/Admin/Companies"))" title="Doanh nghiệp">
+                        <i class="mdi mdi-domain menu-icon" aria-hidden="true"></i>
+                        <span class="menu-title">Doanh nghiệp</span>
+                    </a>
+                </li>
+                <li class="ac-nav-item">
+                    <a class="ac-nav-link" aria-label="Ngành nghề" href="@Url.Action("Index", "JobCategories", new { area = "Admin" })" title="Ngành nghề">
+                        <i class="mdi mdi-format-list-bulleted menu-icon" aria-hidden="true"></i>
+                        <span class="menu-title">Ngành nghề</span>
+                    </a>
+                </li>
+                <li class="ac-nav-item">
+                    <a class="ac-nav-link" aria-label="Tin tuyển dụng" href="@(Url.RouteUrl("AdminJobPosts") ?? Url.Content("~/Admin/JobPosts"))" title="Tin tuyển dụng">
+                        <i class="mdi mdi-briefcase menu-icon" aria-hidden="true"></i>
+                        <span class="menu-title">Tin tuyển dụng</span>
+                    </a>
+                </li>
+                <li class="ac-nav-item">
+                    <a class="ac-nav-link" aria-label="Đơn ứng tuyển" href="@Url.Action("Index", "Applications", new { area = "Admin" })" title="Đơn ứng tuyển">
+                        <i class="mdi mdi-file-document menu-icon" aria-hidden="true"></i>
+                        <span class="menu-title">Đơn ứng tuyển</span>
+                    </a>
+                </li>
                 <li class="ac-nav-label">KẾT NỐI & QUẢN LÝ</li>
-                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Tin nhắn tư vấn" href="@Url.Action("Index", "MentorMessages", new { area = "Admin" })" title="Tin nhắn tư vấn"> <i class="mdi mdi-message-text menu-icon" aria-hidden="true"></i> <span class="menu-title">Tin nhắn tư vấn</span> </a> </li>
-                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Sự kiện" href="@Url.Action("Index", "Events", new { area = "Admin" })" title="Sự kiện"> <i class="mdi mdi-calendar menu-icon" aria-hidden="true"></i> <span class="menu-title">Sự kiện</span> </a> </li>
-                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Khảo sát việc làm" title="Khảo sát việc làm" href="@Url.Action("Index", "EmploymentSurveys", new { area = "Admin" })"> <i class="mdi mdi-clipboard-text menu-icon" aria-hidden="true"></i> <span class="menu-title">Khảo sát việc làm</span> </a> </li>
-                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Báo cáo vi phạm" href="@Url.Action("Index", "JobReports", new { area = "Admin" })" title="Báo cáo vi phạm"> <i class="mdi mdi-flag menu-icon" aria-hidden="true"></i> <span class="menu-title">Báo cáo vi phạm</span> </a> </li>
-                <li class="ac-nav-item"> <a class="ac-nav-link" aria-label="Quản lý menu" href="@Url.Action("Index", "Menus", new { area = "Admin" })" title="Quản lý menu"> <i class="mdi mdi-menu menu-icon" aria-hidden="true"></i> <span class="menu-title">Quản lý menu</span> </a> </li>
+                <li class="ac-nav-item">
+                    <a class="ac-nav-link" aria-label="Tin nhắn tư vấn" href="@Url.Action("Index", "MentorMessages", new { area = "Admin" })" title="Tin nhắn tư vấn">
+                        <i class="mdi mdi-message-text menu-icon" aria-hidden="true"></i>
+                        <span class="menu-title">Tin nhắn tư vấn</span>
+                    </a>
+                </li>
+                <li class="ac-nav-item">
+                    <a class="ac-nav-link" aria-label="Sự kiện" href="@Url.Action("Index", "Events", new { area = "Admin" })" title="Sự kiện">
+                        <i class="mdi mdi-calendar menu-icon" aria-hidden="true"></i>
+                        <span class="menu-title">Sự kiện</span>
+                    </a>
+                </li>
+                <li class="ac-nav-item">
+                    <a class="ac-nav-link" aria-label="Khảo sát việc làm" title="Khảo sát việc làm" href="@Url.Action("Index", "EmploymentSurveys", new { area = "Admin" })">
+                        <i class="mdi mdi-clipboard-text menu-icon" aria-hidden="true"></i>
+                        <span class="menu-title">Khảo sát việc làm</span>
+                    </a>
+                </li>
+                <li class="ac-nav-item">
+                    <a class="ac-nav-link" title="Khảo sát học tập"
+                       href="@Url.Action("Index", "EmploymentSurveys", new { area = "Admin", surveyType = "Study" })">
+                        <i class="mdi mdi-book-open-page-variant menu-icon" aria-hidden="true"></i>
+                        <span class="menu-title">Khảo sát học tập</span>
+                    </a>
+                </li>
+                <li class="ac-nav-item">
+                    <a class="ac-nav-link" title="Khảo sát định hướng nghề nghiệp"
+                       href="@Url.Action("Index", "EmploymentSurveys", new { area = "Admin", surveyType = "Career" })">
+                        <i class="mdi mdi-compass-outline menu-icon" aria-hidden="true"></i>
+                        <span class="menu-title">Khảo sát định hướng nghề nghiệp</span>
+                    </a>
+                </li>
+                <li class="ac-nav-item">
+                    <a class="ac-nav-link" aria-label="Báo cáo vi phạm" href="@Url.Action("Index", "JobReports", new { area = "Admin" })" title="Báo cáo vi phạm">
+                        <i class="mdi mdi-flag menu-icon" aria-hidden="true"></i>
+                        <span class="menu-title">Báo cáo vi phạm</span>
+                    </a>
+                </li>
+                <li class="ac-nav-item">
+                    <a class="ac-nav-link" aria-label="Quản lý menu" href="@Url.Action("Index", "Menus", new { area = "Admin" })" title="Quản lý menu">
+                        <i class="mdi mdi-menu menu-icon" aria-hidden="true"></i>
+                        <span class="menu-title">Quản lý menu</span>
+                    </a>
+                </li>
             </ul>
         </div>
-        <div class="ac-side-foot"><i class="mdi mdi-shield-check" aria-hidden="true"></i><span>Không gian quản trị hệ thống</span></div>
+        <div class="ac-side-foot">
+            <i class="mdi mdi-shield-check" aria-hidden="true"></i>
+            <span>Không gian quản trị hệ thống</span>
+        </div>
     </aside>
     <header class="ac-topbar">
         <div class="ac-top-left">
-            <button class="ac-toggle" type="button" data-admin-menu aria-controls="sidebar" aria-expanded="true" aria-label="Đóng hoặc mở menu"><i class="mdi mdi-menu" aria-hidden="true"></i></button>
-            <div class="ac-page-name"><small>KHU VỰC QUẢN TRỊ</small><strong>@ViewData["Title"]</strong></div>
+            <button class="ac-toggle" type="button" data-admin-menu aria-controls="sidebar" aria-expanded="true" aria-label="Đóng hoặc mở menu">
+                <i class="mdi mdi-menu" aria-hidden="true"></i>
+            </button>
+            <div class="ac-page-name">
+                <small>KHU VỰC QUẢN TRỊ</small>
+                <strong>@ViewData["Title"]</strong>
+            </div>
         </div>
         <div class="ac-top-right">
-            <a class="ac-public" href="@Url.Content("~/")"><i class="mdi mdi-open-in-new" aria-hidden="true"></i>Về website</a>
+            <a class="ac-public" href="@Url.Content("~/")">
+                <i class="mdi mdi-open-in-new" aria-hidden="true"></i>
+                Về website
+            </a>
             <details class="ac-account">
                 <summary aria-label="Menu tài khoản quản trị">
-                    <span class="ac-account-avatar"><i class="mdi mdi-account-outline" aria-hidden="true"></i></span>
-                    <span class="ac-account-name">@(User.Identity?.Name ?? "Quản trị viên")<small>Quản trị viên</small></span>
+                    <span class="ac-account-avatar">
+                        <i class="mdi mdi-account-outline" aria-hidden="true"></i>
+                    </span>
+                    <span class="ac-account-name">
+                        @(User.Identity?.Name ?? "Quản trị viên")
+                        <small>Quản trị viên</small>
+                    </span>
                     <i class="mdi mdi-chevron-down ac-account-arrow" aria-hidden="true"></i>
                 </summary>
                 <div class="ac-account-popover">
@@ -648,7 +762,10 @@
                     <p>@(User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value)</p>
                     <form method="post" action="@Url.Action("Logout", "Account", new { area = "" })" asp-antiforgery="false">
                         @Html.AntiForgeryToken()
-                        <button class="ac-logout" type="submit"><i class="mdi mdi-logout" aria-hidden="true"></i> Đăng xuất</button>
+                        <button class="ac-logout" type="submit">
+                            <i class="mdi mdi-logout" aria-hidden="true"></i>
+                            Đăng xuất
+                        </button>
                     </form>
                 </div>
             </details>
@@ -657,7 +774,10 @@
     <button type="button" id="admin-menu-backdrop" aria-label="Đóng menu" hidden></button>
     <main class="ac-main" id="admin-content" tabindex="-1">
         <div class="content-wrapper">@RenderBody()</div>
-        <footer class="ac-footer"><span>© @DateTime.Now.Year VinhUni Connect</span><span>Kết nối cựu sinh viên · Doanh nghiệp · Việc làm</span></footer>
+        <footer class="ac-footer">
+            <span>© @DateTime.Now.Year VinhUni Connect</span>
+            <span>Kết nối cựu sinh viên · Doanh nghiệp · Việc làm</span>
+        </footer>
     </main>
     <script src="~/admin/assets/vendors/js/vendor.bundle.base.js"></script>
     <script src="~/admin/assets/vendors/chart.js/Chart.min.js"></script>
@@ -672,7 +792,9 @@
             const account = document.querySelector('.ac-account');
             if (!sidebar || !backdrop) return;
             function sync() {
-                const opened = desktop.matches ? !document.body.classList.contains('ac-collapsed') : sidebar.classList.contains('active');
+                const opened = desktop.matches
+                ? !document.body.classList.contains('ac-collapsed')
+                : sidebar.classList.contains('active');
                 buttons.forEach(button => button.setAttribute('aria-expanded', String(opened)));
                 backdrop.hidden = desktop.matches || !opened;
                 document.body.classList.toggle('ac-mobile-open', !desktop.matches && opened);
@@ -680,7 +802,8 @@
                 else sidebar.toggleAttribute('inert', !opened);
             }
             function closeMobile(focus = false) {
-                sidebar.classList.remove('active'); sync();
+                sidebar.classList.remove('active');
+                sync();
                 if (focus) buttons[0]?.focus();
             }
             buttons.forEach(button => button.addEventListener('click', () => {
@@ -690,9 +813,14 @@
             }));
             backdrop.addEventListener('click', () => closeMobile(true));
             document.addEventListener('keydown', event => {
-                if (event.key === 'Escape') { if (!desktop.matches) closeMobile(true); if (account) account.open = false; }
+                if (event.key === 'Escape') {
+                    if (!desktop.matches) closeMobile(true);
+                    if (account) account.open = false;
+                }
             });
-            document.addEventListener('click', event => { if (account && !account.contains(event.target)) account.open = false; });
+            document.addEventListener('click', event => {
+                if (account && !account.contains(event.target)) account.open = false;
+            });
             const normalize = path => path.replace(/\/+$/, '').toLowerCase();
             const current = normalize(window.location.pathname);
             let best = null, bestLength = -1;
@@ -700,12 +828,21 @@
                 const target = normalize(new URL(link.href, window.location.href).pathname);
                 const home = normalize('@Url.Content("~/Admin")');
                 const match = current === target || (target !== home && current.startsWith(target + '/')) ||
-                    (target === home && (current === home + '/home/index' || current === home + '/home'));
-                if (match && target.length > bestLength) { best = link; bestLength = target.length; }
-                link.addEventListener('click', () => { if (!desktop.matches) closeMobile(); });
+                (target === home && (current === home + '/home/index' || current === home + '/home'));
+                if (match && target.length > bestLength) {
+                    best = link;
+                    bestLength = target.length;
+                }
+                link.addEventListener('click', () => {
+                    if (!desktop.matches) closeMobile();
+                });
             });
-            if (best) { best.parentElement.classList.add('active'); best.setAttribute('aria-current', 'page'); }
-            window.addEventListener('resize', () => { if (desktop.matches) sidebar.classList.remove('active'); sync(); });
+            if (best) {
+                best.parentElement.classList.add('active');
+                best.setAttribute('aria-current', 'page');
+            }
+            window.addEventListener('resize', () => { if (desktop.matches) sidebar.classList.remove('active');
+                sync(); });
             sync();
         })();
     </script>

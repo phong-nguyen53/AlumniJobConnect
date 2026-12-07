@@ -24,6 +24,7 @@ public static class SurveyLabels
 }
 public class SurveyRow
 {
+    public string SurveyType { get; set; } = "Employment";
     public int SurveyId { get; set; }
     public string Title { get; set; } = "";
     public string? Description { get; set; }
@@ -45,6 +46,7 @@ public sealed class SurveyListRow : SurveyRow
 }
 public sealed class SurveyForm
 {
+    public string SurveyType { get; set; } = "Employment";
     public int SurveyId { get; set; }
     public int Version { get; set; }
     [Required(ErrorMessage = "Nhập tên đợt khảo sát."), StringLength(200)]
@@ -58,10 +60,10 @@ public sealed class SurveyForm
 }
 public sealed class ResponseInput
 {
+    public Dictionary<string, string> Answers { get; set; } = new();
     public int SurveyId { get; set; }
     public int Version { get; set; }
-    [Required(ErrorMessage = "Chọn tình trạng việc làm.")]
-    public string EmploymentStatus { get; set; } = "";
+    public string? EmploymentStatus { get; set; }
     [StringLength(200)] public string? CompanyName { get; set; }
     [StringLength(150)] public string? JobTitle { get; set; }
     public bool? IsMajorRelated { get; set; }
@@ -71,9 +73,10 @@ public sealed class ResponseInput
 }
 public sealed class ResponseRow
 {
+    public string? AnswerJson { get; set; }
     public int SurveyId { get; set; }
     public int UserId { get; set; }
-    public string EmploymentStatus { get; set; } = "";
+    public string? EmploymentStatus { get; set; }
     public string? CompanyName { get; set; }
     public string? JobTitle { get; set; }
     public bool? IsMajorRelated { get; set; }
@@ -92,10 +95,11 @@ public sealed class RecipientRow
     public string Email { get; set; } = "";
     public string? StudentCode { get; set; }
     public string CourseName { get; set; } = "";
-    public short GraduationYear { get; set; }
+    public short? GraduationYear { get; set; }
 }
 public sealed class ParticipantRow
 {
+    public string? AnswerJson { get; set; }
     public int UserId { get; set; }
     public string FullName { get; set; } = "";
     public string Email { get; set; } = "";
@@ -134,6 +138,7 @@ public sealed class SurveyResultsPage
 }
 public sealed class SurveyListPage
 {
+    public string? SurveyType { get; set; }
     public List<SurveyListRow> Items { get; set; } = new();
     public int Page { get; set; }
     public bool HasMore { get; set; }

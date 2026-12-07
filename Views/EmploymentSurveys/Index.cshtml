@@ -1,6 +1,7 @@
+@using AlumniJobConnect.Features.EmploymentSurveys
 @model AlumniJobConnect.Features.EmploymentSurveys.SurveyListPage
 @{
-    ViewData["Title"] = "Khảo sát việc làm";
+    ViewData["Title"] = Model.SurveyType == null ? "Khảo sát của tôi" : SurveyTemplates.Label(Model.SurveyType);
     Layout = "~/Views/Shared/_Layout.cshtml";
     var total = Model.Items.Count();
     var openCount = Model.Items.Count(x => x.IsOpen);
@@ -14,8 +15,8 @@
     <header class="es-hero">
         <div class="es-hero-text">
             <span class="es-eyebrow">KẾT NỐI CỰU SINH VIÊN</span>
-            <h1>Khảo sát tình hình việc làm</h1>
-            <p>Chia sẻ tình hình công việc để nhà trường có cơ sở hỗ trợ bạn tốt hơn.</p>
+            <h1>@ViewData["Title"]</h1>
+            <p>Chia sẻ việc học, định hướng nghề nghiệp và tình hình việc làm để nhà trường hỗ trợ bạn tốt hơn.</p>
         </div>
         <div class="es-hero-stats" aria-label="Tổng quan khảo sát">
             <div class="es-stat"><strong>@total</strong><span>Được mời</span></div>
@@ -33,6 +34,12 @@
         }
     </header>
 
+    <nav class="es-actions" aria-label="Loại khảo sát">
+        <a class="es-button es-outline" asp-area="" asp-controller="EmploymentSurveys" asp-action="Index">Tất cả</a>
+        @foreach(var type in SurveyTemplates.Types) {
+            <a class="es-button es-outline" asp-action="Index" asp-route-surveyType="@type.Key">@type.Value</a>
+        }
+    </nav>
     @if (User.IsInRole("Admin"))
     {
         <div class="es-note es-admin-note">
@@ -53,6 +60,7 @@
             </div>
         </div>
 
+        <p class="es-muted">Các bộ lọc và số liệu phía trên áp dụng cho các đợt trên trang hiện tại.</p>
         <section class="es-cards">
             @foreach (var s in Model.Items)
             {
@@ -67,7 +75,7 @@
                         </span>
                     </div>
 
-                    <h2 class="es-card-title">@s.Title</h2>
+                    <h2 class="es-card-title">@s.Title</h2><p>@SurveyTemplates.Label(s.SurveyType)</p>
 
                     <div class="es-card-date">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
@@ -105,12 +113,12 @@
     <nav class="es-pagination es-pager" aria-label="Phân trang khảo sát">
         @if (Model.Page > 1)
         {
-            <a class="es-pager-btn" asp-action="Index" asp-route-page="@(Model.Page - 1)">← Trang trước</a>
+            <a class="es-pager-btn" asp-action="Index" asp-route-surveyType="@Model.SurveyType" asp-route-page="@(Model.Page - 1)">← Trang trước</a>
         }
         <span class="es-pager-current">Trang @Model.Page</span>
         @if (Model.HasMore)
         {
-            <a class="es-pager-btn" asp-action="Index" asp-route-page="@(Model.Page + 1)">Trang sau →</a>
+            <a class="es-pager-btn" asp-action="Index" asp-route-surveyType="@Model.SurveyType" asp-route-page="@(Model.Page + 1)">Trang sau →</a>
         }
     </nav>
 </div>

@@ -1,3 +1,4 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @model AlumniJobConnect.Features.EmploymentSurveys.ParticipantRow
 @using AlumniJobConnect.Features.EmploymentSurveys
 @{
@@ -8,10 +9,16 @@
 <link rel="stylesheet" href="~/admin/assets/css/employment-surveys.css" asp-append-version="true" />
 <div class="es-page es-form-page"><a class="es-text-link" asp-action="Results" asp-route-id="@survey.SurveyId">← Kết quả khảo sát</a>
     <div class="es-heading"><div><span class="es-eyebrow">@survey.Title</span><h1>@Model.FullName</h1><p>@Model.Email · @Model.CourseName</p></div></div>
-    <div class="es-panel es-form"><dl class="es-details"><dt>Tình trạng việc làm</dt><dd>@SurveyLabels.Status(Model.EmploymentStatus!)</dd>
+    <div class="es-panel es-form"><dl class="es-details">@if(survey.SurveyType == "Employment") {
+<dt>Tình trạng việc làm</dt><dd>@SurveyLabels.Status(Model.EmploymentStatus!)</dd>
         @if(Model.EmploymentStatus=="Employed"){
             <dt>Công ty / đơn vị</dt><dd>@Model.CompanyName</dd><dt>Vị trí công việc</dt><dd>@Model.JobTitle</dd><dt>Phù hợp ngành học</dt><dd>@(Model.IsMajorRelated==true ? "Có":"Không")</dd><dt>Thu nhập hàng tháng</dt><dd>@SurveyLabels.Salary(Model.SalaryRange)</dd>
         }
-        <dt>Cần hỗ trợ tìm việc</dt><dd>@(Model.NeedsSupport==true ? "Có":"Không")</dd><dt>Ghi chú / nhu cầu hỗ trợ</dt><dd class="es-pre">@(string.IsNullOrWhiteSpace(Model.Notes) ? "Không có" : Model.Notes)</dd>
+        } else {
+            foreach(var q in SurveyTemplates.Questions(survey.SurveyType)) {
+                <dt>@q.Label</dt><dd>@SurveyTemplates.Value(Model.AnswerJson,q.Key)</dd>
+            }
+        }
+        <dt>Cần hỗ trợ thêm</dt><dd>@(Model.NeedsSupport==true ? "Có":"Không")</dd><dt>Ghi chú / nhu cầu hỗ trợ</dt><dd class="es-pre">@(string.IsNullOrWhiteSpace(Model.Notes) ? "Không có" : Model.Notes)</dd>
         <dt>Cập nhật gần nhất</dt><dd>@Model.UpdatedAt?.ToString("dd/MM/yyyy HH:mm") (giờ Việt Nam)</dd></dl></div>
 </div>
