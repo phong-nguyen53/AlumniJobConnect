@@ -483,6 +483,28 @@
             box-shadow: 0 6px 16px rgba(16, 185, 129, .4);
         }
 
+    .jp-btn-turn-off {
+        color: #be123c;
+        background: #fff1f2;
+        border: 1px solid #fecdd3;
+    }
+
+        .jp-btn-turn-off:hover {
+            background: #ffe4e6;
+        }
+
+    .jp-btn-disabled {
+        color: #6b7185;
+        background: #f1f2f5;
+        border: 1px solid #e2e5ec;
+        cursor: not-allowed;
+    }
+
+    .jp-btn:focus-visible {
+        outline: 3px solid #6366f1;
+        outline-offset: 3px;
+    }
+
     /* Trống */
     .jp-empty {
         text-align: center;
@@ -750,15 +772,43 @@
                                         </small>
                                     </td>
                                     <td class="text-nowrap">
-                                        <span class="jp-visibility @(canDisplay ? "is-on" : "is-off")">
-                                            @(canDisplay ? "Đủ điều kiện hiển thị" : "Không công khai")
-                                        </span>
+                                        <div class="jp-visibility @(canDisplay ? "is-on" : "is-off")">
+                                            <span class="jp-switch" aria-hidden="true"></span>
+                                            <span>@(canDisplay ? "Đang công khai" : "Không công khai")</span>
+                                        </div>
                                         <small class="d-block text-muted mt-1">
                                             Cờ công khai: @(job.IsPublished ? "Đã bật" : "Đã tắt")
                                         </small>
+
+                                        @if (job.IsPublished || (job.ApprovalStatus == "Approved" && !isExpired))
+                                        {
+                                            <form method="post"
+                                                  action="@Url.RouteUrl("AdminSetJobPostPublished", new { id = job.JobPostId })"
+                                                  class="m-0 mt-2">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="published"
+                                                       value="@(job.IsPublished ? "false" : "true")" />
+                                                <button type="submit"
+                                                        class="jp-btn @(job.IsPublished ? "jp-btn-turn-off" : "jp-btn-approve")"
+                                                        aria-label="@(job.IsPublished ? "Tắt công khai tin #" + job.JobPostId : "Bật công khai tin #" + job.JobPostId)">
+                                                    @(job.IsPublished ? "Tắt tin" : "Bật tin")
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="jp-btn jp-btn-disabled mt-2" disabled>
+                                                Bật tin
+                                            </button>
+                                        }
+
                                         @if (isExpired)
                                         {
-                                            <small class="d-block text-muted">Ẩn do quá hạn nộp hồ sơ</small>
+                                            <small class="d-block text-muted mt-1">Tin hết hạn, đang được ẩn</small>
+                                        }
+                                        else if (job.ApprovalStatus != "Approved")
+                                        {
+                                            <small class="d-block text-muted mt-1">Chỉ bật khi tin đã được duyệt</small>
                                         }
                                     </td>
                                     <td>
@@ -784,7 +834,8 @@
                                             {
                                                 <form method="post"
                                                       action="@Url.RouteUrl("AdminRejectJobPost",
-                                                                                                                                  new { id = job.JobPostId })"
+                                                                                                                                                                                        new { id = job.JobPostId })"
+                                          class="m-0"
                                           onsubmit="return confirm('Bạn muốn từ chối tin tuyển dụng này?');">
 
                                                     @Html.AntiForgeryToken()

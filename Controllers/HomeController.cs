@@ -1,4 +1,6 @@
 ﻿using AlumniJobConnect.Models;
+using AlumniJobConnect.Services;
+using Microsoft.Extensions.Configuration;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -12,13 +14,16 @@ namespace AlumniJobConnect.Controllers
     {
         private readonly ILogger<HomeController> _logger;
         private readonly AlumniJobConnectContext _context;
+        private readonly EmailService _emailService;
 
         public HomeController(
             ILogger<HomeController> logger,
-            AlumniJobConnectContext context)
+            AlumniJobConnectContext context,
+            IConfiguration configuration)
         {
             _logger = logger;
             _context = context;
+            _emailService = new EmailService(configuration);
         }
 
         public async Task<IActionResult> Index()
@@ -135,7 +140,7 @@ namespace AlumniJobConnect.Controllers
             DateTime? RegistrationDeadline,
             string? Description,
             int CreatedByUserId);
-       
+
         [HttpGet]
         public async Task<IActionResult> Events([FromQuery] bool mine = false)
         {
@@ -179,7 +184,7 @@ namespace AlumniJobConnect.Controllers
                     item.RegistrationDeadline,
                     item.Description,
                     item.CreatedByUserId)
-                
+
             ).ToListAsync();
 
             ViewData["RegisteredEventIds"] = registeredEventIds;
@@ -248,6 +253,63 @@ namespace AlumniJobConnect.Controllers
 
             if (inserted > 0)
             {
+                // Lượt đăng ký đã được lưu; lỗi email không làm mất lượt đăng ký.
+                try
+                {
+                    var recipient = await _context.Users
+                        .AsNoTracking()
+                        .Where(x => x.UserId == userId && x.IsActive)
+                        .Select(x => new { x.Email, x.FullName })
+                        .SingleOrDefaultAsync();
+
+                    var eventInfo = await _context.Events
+                        .AsNoTracking()
+                        .Where(x => x.EventId == eventId)
+                        .Select(x => new
+                        {
+                            x.EventName,
+                            x.StartAt,
+                            x.Location
+                        })
+                        .SingleOrDefaultAsync();
+
+                    if (recipient != null &&
+                        !string.IsNullOrWhiteSpace(recipient.Email) &&
+                        eventInfo != null)
+                    {
+                        var content =
+                            $"Xin chào {recipient.FullName},\n\n" +
+                            "Bạn đã đăng ký tham gia sự kiện thành công.\n\n" +
+                            $"Sự kiện: {eventInfo.EventName}\n" +
+                            $"Thời gian: {eventInfo.StartAt:dd/MM/yyyy HH:mm} (giờ Việt Nam)\n" +
+                            $"Địa điểm: {eventInfo.Location ?? "Chưa cập nhật"}\n\n" +
+                            "Vui lòng đăng nhập VinhUni Connect, mở mục Sự kiện " +
+                            "và danh sách sự kiện đã đăng ký để kiểm tra thông tin mới nhất.\n\n" +
+                            "Trân trọng,\nVinhUni Connect";
+
+                        await _emailService.SendAsync(
+                            recipient.Email.Trim(),
+                            "VinhUni Connect – Xác nhận đăng ký sự kiện",
+                            content);
+                    }
+                    else
+                    {
+                        _logger.LogWarning(
+                            "Đã lưu đăng ký nhưng thiếu email hoặc thông tin sự kiện. " +
+                            "EventId: {EventId}.",
+                            eventId);
+                    }
+                }
+                catch (Exception emailError)
+                {
+                    // Không ghi mật khẩu hoặc toàn bộ lỗi SMTP.
+                    _logger.LogWarning(
+                        "Đăng ký sự kiện đã lưu nhưng gửi email thất bại. " +
+                        "EventId: {EventId}. Loại lỗi: {ErrorType}.",
+                        eventId,
+                        emailError.GetType().Name);
+                }
+
                 TempData["EventRegistrationSuccess"] =
                     "Đăng ký tham gia thành công.";
             }

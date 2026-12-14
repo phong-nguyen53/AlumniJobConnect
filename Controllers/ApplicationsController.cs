@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using AlumniJobConnect.Services;
+using Microsoft.Extensions.Configuration;
 
 namespace AlumniJobConnect.Controllers;
 
@@ -14,17 +16,20 @@ public class ApplicationsController : Controller
     private readonly AlumniJobConnectContext _context;
     private readonly IWebHostEnvironment _environment;
     private readonly ILogger<ApplicationsController> _logger;
+    private readonly EmailService _emailService;
 
     private const long MaxCvSize = 5 * 1024 * 1024;
 
     public ApplicationsController(
         AlumniJobConnectContext context,
         IWebHostEnvironment environment,
-        ILogger<ApplicationsController> logger)
+        ILogger<ApplicationsController> logger,
+        IConfiguration configuration)
     {
         _context = context;
         _environment = environment;
         _logger = logger;
+        _emailService = new EmailService(configuration);
     }
 
     // Lưu ngoài wwwroot để file không được truy cập công khai.
@@ -341,6 +346,59 @@ public class ApplicationsController : Controller
             return View(input);
         }
 
+        // Chỉ gửi email sau khi đơn, CV và thông báo đã lưu thành công.
+        // Lỗi Gmail không đi vào phần dọn file CV ở phía trên.
+        try
+        {
+            var employerEmail = await _context.Users
+                .AsNoTracking()
+                .Where(x =>
+                    x.UserId == company.UserId &&
+                    x.IsActive &&
+                    x.UserRoles.Any(r => r.Role.RoleName == "Employer"))
+                .Select(x => x.Email)
+                .SingleOrDefaultAsync();
+
+            if (!string.IsNullOrWhiteSpace(employerEmail))
+            {
+                var applicantName = await _context.Users
+                    .AsNoTracking()
+                    .Where(x => x.UserId == userId.Value)
+                    .Select(x => x.FullName)
+                    .SingleOrDefaultAsync();
+
+                var content =
+                    $"Kính gửi {company.CompanyName},\n\n" +
+                    $"Ứng viên {applicantName ?? "Sinh viên/Cựu sinh viên"} " +
+                    $"vừa ứng tuyển vị trí: {job!.Title}.\n\n" +
+                    "Vui lòng đăng nhập VinhUni Connect và mở " +
+                    "danh sách hồ sơ ứng tuyển nhận được để xem hồ sơ, " +
+                    "tải CV và xử lý ứng tuyển.\n\n" +
+                    "Trân trọng,\nVinhUni Connect";
+
+                await _emailService.SendAsync(
+                    employerEmail.Trim(),
+                    "VinhUni Connect – Có hồ sơ ứng tuyển mới",
+                    content);
+            }
+            else
+            {
+                _logger.LogWarning(
+                    "Đã lưu đơn nhưng không tìm thấy email doanh nghiệp hợp lệ. " +
+                    "CompanyId: {CompanyId}.",
+                    company.CompanyId);
+            }
+        }
+        catch (Exception emailError)
+        {
+            // Không ghi mật khẩu hoặc toàn bộ nội dung lỗi SMTP vào nhật ký.
+            _logger.LogWarning(
+                "Đơn ứng tuyển đã lưu nhưng gửi email thất bại. " +
+                "CompanyId: {CompanyId}. Loại lỗi: {ErrorType}.",
+                company.CompanyId,
+                emailError.GetType().Name);
+        }
+
         TempData["CompanyProfileSuccess"] =
             "Đã gửi CV ứng tuyển thành công.";
 
@@ -545,6 +603,8 @@ public class ApplicationsController : Controller
             return RedirectToAction(nameof(Received));
         }
 
+        var sendInterviewEmail = false;
+
         if (status.StatusCode == "INTERVIEW")
         {
             interviewLocation = interviewLocation?.Trim();
@@ -576,6 +636,8 @@ public class ApplicationsController : Controller
                 application.InterviewLocation != interviewLocation ||
                 application.InterviewNote !=
                     (string.IsNullOrWhiteSpace(interviewNote) ? null : interviewNote);
+
+            sendInterviewEmail = needsNewResponse;
 
             if (needsNewResponse)
             {
@@ -641,6 +703,73 @@ public class ApplicationsController : Controller
 
             // Lưu trạng thái đơn và thông báo cùng một lần.
             await _context.SaveChangesAsync();
+
+            // Gửi email sau khi lịch và thông báo đã lưu thành công.
+            // Không gửi lại khi bấm lưu cùng thông tin phỏng vấn.
+            if (sendInterviewEmail)
+            {
+                try
+                {
+                    var recipient = await _context.Users
+                        .AsNoTracking()
+                        .Where(x =>
+                            x.UserId == recipientUserId.Value &&
+                            x.IsActive)
+                        .Select(x => new { x.Email, x.FullName })
+                        .SingleOrDefaultAsync();
+
+                    var jobInfo = await _context.JobPosts
+                        .AsNoTracking()
+                        .Where(x => x.JobPostId == application.JobPostId)
+                        .Select(x => new
+                        {
+                            x.Title,
+                            x.Company.CompanyName
+                        })
+                        .SingleOrDefaultAsync();
+
+                    if (recipient != null &&
+                        !string.IsNullOrWhiteSpace(recipient.Email) &&
+                        jobInfo != null)
+                    {
+                        var content =
+                            $"Xin chào {recipient.FullName},\n\n" +
+                            $"{jobInfo.CompanyName} gửi hoặc cập nhật " +
+                            $"lời mời phỏng vấn vị trí: {jobInfo.Title}.\n\n" +
+                            "Thời gian: " +
+                            application.InterviewAt!.Value.ToString("dd/MM/yyyy HH:mm") +
+                            "\nĐịa điểm hoặc đường dẫn: " +
+                            application.InterviewLocation +
+                            "\nGhi chú: " +
+                            (application.InterviewNote ?? "Không có") +
+                            "\n\nVui lòng đăng nhập VinhUni Connect, mở " +
+                            "\"Đơn ứng tuyển của tôi\" để xem thông tin mới nhất " +
+                            "và xác nhận đồng ý hoặc từ chối phỏng vấn." +
+                            "\n\nTrân trọng,\nVinhUni Connect";
+
+                        await _emailService.SendAsync(
+                            recipient.Email.Trim(),
+                            "VinhUni Connect – Thông báo phỏng vấn",
+                            content);
+                    }
+                    else
+                    {
+                        _logger.LogWarning(
+                            "Đã lưu lịch nhưng thiếu tài khoản nhận email hoặc tin tuyển dụng. " +
+                            "ApplicationId: {ApplicationId}.",
+                            applicationId);
+                    }
+                }
+                catch (Exception emailError)
+                {
+                    // Lỗi gửi email không làm mất lịch đã lưu.
+                    _logger.LogWarning(
+                        "Đã lưu lịch phỏng vấn nhưng gửi email thất bại. " +
+                        "ApplicationId: {ApplicationId}. Loại lỗi: {ErrorType}.",
+                        applicationId,
+                        emailError.GetType().Name);
+                }
+            }
 
             TempData["ApplicationStatusSuccess"] =
                 status.StatusCode == "INTERVIEW"
