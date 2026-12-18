@@ -1,0 +1,317 @@
+﻿@model AlumniJobConnect.Features.Donations.CampaignInput
+@using AlumniJobConnect.Features.Donations
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .dn-wrap {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 24px 16px 48px;
+    }
+
+    .dn-back {
+        display: inline-block;
+        margin-bottom: 14px;
+        color: #475569;
+        text-decoration: none;
+        font-size: .9rem;
+    }
+
+        .dn-back:hover {
+            color: #0f172a;
+            text-decoration: underline;
+        }
+
+    .dn-hero {
+        margin-bottom: 20px;
+    }
+
+        .dn-hero h1 {
+            margin: 0 0 6px;
+            font-size: 1.6rem;
+            color: #0f172a;
+        }
+
+        .dn-hero p {
+            margin: 0;
+            color: #64748b;
+        }
+
+    .dn-form {
+        display: grid;
+        gap: 18px;
+    }
+
+    .dn-section {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 20px 22px;
+        margin: 0;
+        min-width: 0;
+    }
+
+        .dn-section > legend {
+            float: left;
+            width: 100%;
+            padding: 0;
+            margin: 0 0 14px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+            .dn-section > legend + * {
+                clear: both;
+            }
+
+    .dn-section--warn {
+        border-color: #fcd34d;
+        background: #fffbeb;
+    }
+
+    .dn-field {
+        display: grid;
+        gap: 6px;
+        margin-bottom: 14px;
+    }
+
+        .dn-field:last-child {
+            margin-bottom: 0;
+        }
+
+        .dn-field label {
+            font-weight: 600;
+            font-size: .92rem;
+            color: #1e293b;
+        }
+
+            .dn-field label.dn-req::after {
+                content: " *";
+                color: #dc2626;
+            }
+
+        .dn-field input, .dn-field textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            font: inherit;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #fff;
+        }
+
+            .dn-field input:focus, .dn-field textarea:focus {
+                outline: 2px solid #2563eb;
+                outline-offset: 1px;
+                border-color: #2563eb;
+            }
+
+            .dn-field input[type=file] {
+                padding: 8px;
+                border-style: dashed;
+                background: #f8fafc;
+                cursor: pointer;
+            }
+
+                .dn-field input[type=file]::file-selector-button {
+                    margin-right: 12px;
+                    padding: 7px 14px;
+                    border: 0;
+                    border-radius: 8px;
+                    background: #e2e8f0;
+                    color: #0f172a;
+                    font: inherit;
+                    font-weight: 600;
+                    cursor: pointer;
+                }
+
+                    .dn-field input[type=file]::file-selector-button:hover {
+                        background: #cbd5e1;
+                    }
+
+        .dn-field textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+    .dn-hint {
+        margin: 0;
+        font-size: .82rem;
+        color: #64748b;
+    }
+
+    .dn-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+
+        .dn-grid .dn-field {
+            margin-bottom: 0;
+        }
+
+    .dn-note {
+        margin: 0 0 14px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: #fef3c7;
+        color: #78350f;
+        font-size: .88rem;
+    }
+
+    .field-validation-error, .dn-error {
+        color: #b91c1c;
+        font-size: .85rem;
+    }
+
+    .dn-error {
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+    }
+
+        .dn-error:empty, .validation-summary-valid {
+            display: none;
+        }
+
+        .dn-error ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+    .dn-actions {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+    }
+
+    .dn-btn {
+        padding: 11px 24px;
+        border: 0;
+        border-radius: 10px;
+        background: #2563eb;
+        color: #fff;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+        .dn-btn:hover {
+            background: #1d4ed8;
+        }
+
+    .dn-cancel {
+        color: #475569;
+        text-decoration: none;
+    }
+
+        .dn-cancel:hover {
+            text-decoration: underline;
+        }
+
+    @@media (max-width: 560px) {
+        .dn-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<main class="dn-wrap">
+    <a class="dn-back" href="@Url.RouteUrl("AdminDonations")">← Danh sách</a>
+
+    <header class="dn-hero">
+        <h1>Tạo đợt ủng hộ</h1>
+        <p>Kiểm tra kỹ tài khoản nhận tiền trước khi mở đợt.</p>
+    </header>
+
+    <form method="post" enctype="multipart/form-data" action="@Url.RouteUrl("AdminDonationCreate")" class="dn-form" novalidate>
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="dn-error"></div>
+
+        <fieldset class="dn-section">
+            <legend>Thông tin đợt ủng hộ</legend>
+
+            <div class="dn-field">
+                <label asp-for="Title" class="dn-req">Tên đợt</label>
+                <input asp-for="Title" required maxlength="200" autofocus />
+                <span asp-validation-for="Title"></span>
+            </div>
+
+            <div class="dn-field">
+                <label asp-for="Description" class="dn-req">Mục đích và kế hoạch sử dụng kinh phí</label>
+                <textarea asp-for="Description" rows="5" required maxlength="4000"></textarea>
+                <span asp-validation-for="Description"></span>
+            </div>
+        </fieldset>
+
+        <fieldset class="dn-section">
+            <legend>Thời gian và mục tiêu</legend>
+
+            <div class="dn-grid">
+                <div class="dn-field">
+                    <label asp-for="StartsOn" class="dn-req">Ngày bắt đầu</label>
+                    <input asp-for="StartsOn" type="date" required />
+                    <span asp-validation-for="StartsOn"></span>
+                </div>
+                <div class="dn-field">
+                    <label asp-for="EndsOn" class="dn-req">Ngày kết thúc</label>
+                    <input asp-for="EndsOn" type="date" required />
+                    <span asp-validation-for="EndsOn"></span>
+                </div>
+            </div>
+
+            <div class="dn-field" style="margin-top:14px">
+                <label asp-for="TargetAmount">Mục tiêu kinh phí (VND)</label>
+                <input asp-for="TargetAmount" type="number" inputmode="numeric" min="1" max="1000000000000" step="1" />
+                <p class="dn-hint">Có thể bỏ trống nếu không đặt mục tiêu.</p>
+                <span asp-validation-for="TargetAmount"></span>
+            </div>
+        </fieldset>
+
+        <fieldset class="dn-section dn-section--warn">
+            <legend>Tài khoản nhận tiền</legend>
+            <p class="dn-note">
+                Thông tin này được giữ cố định sau khi tạo đợt để các mã đóng góp không bị đổi người nhận.
+            </p>
+
+            <div class="dn-field">
+                <label asp-for="BankName" class="dn-req">Ngân hàng</label>
+                <input asp-for="BankName" required maxlength="150" />
+                <span asp-validation-for="BankName"></span>
+            </div>
+
+            <div class="dn-grid">
+                <div class="dn-field">
+                    <label asp-for="AccountNumber" class="dn-req">Số tài khoản</label>
+                    <input asp-for="AccountNumber" required maxlength="50" inputmode="numeric" autocomplete="off" />
+                    <span asp-validation-for="AccountNumber"></span>
+                </div>
+                <div class="dn-field">
+                    <label asp-for="AccountHolder" class="dn-req">Chủ tài khoản</label>
+                    <input asp-for="AccountHolder" required maxlength="150" autocomplete="off" />
+                    <span asp-validation-for="AccountHolder"></span>
+                </div>
+            </div>
+
+            <div class="dn-field" style="margin-top:14px">
+                <label for="qrImage">Ảnh mã QR nhận tiền (tùy chọn)</label>
+                <input id="qrImage" name="qrImage" type="file" accept="image/png,image/jpeg" />
+                <p class="dn-hint">
+                    Chọn ảnh PNG hoặc JPG từ máy, dung lượng tối đa 2 MB.
+                    Nếu biểu mẫu có lỗi, hãy chọn lại ảnh trước khi gửi.
+                </p>
+                <span class="field-validation-error">@Html.ValidationMessage("qrImage")</span>
+            </div>
+        </fieldset>
+
+        <div class="dn-actions">
+            <button class="dn-btn" type="submit">Tạo đợt</button>
+            <a class="dn-cancel" href="@Url.RouteUrl("AdminDonations")">Hủy</a>
+        </div>
+    </form>
+</main>

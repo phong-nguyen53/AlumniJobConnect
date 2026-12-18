@@ -9,72 +9,235 @@
         : null;
 }
 
-<section class="container py-5">
-    <div class="card border-0 shadow-sm">
-        <div class="card-body p-4">
-            <h1 class="h3 mb-2">Đăng sự kiện doanh nghiệp</h1>
-            <p class="text-muted mb-4">
-                Nhập thông tin hội thảo, ngày hội tuyển dụng hoặc hoạt động của công ty.
-                Các mốc thời gian nhập theo giờ Việt Nam.
-            </p>
+<style>
+    .ev-page {
+        background:
+            radial-gradient(900px 400px at 10% -10%, #dfe9ff 0%, transparent 60%),
+            radial-gradient(700px 400px at 100% 0%, #f3e3ff 0%, transparent 55%),
+            #f6f8fc;
+        min-height: 100vh;
+    }
+    .ev-shell {
+        display: grid;
+        grid-template-columns: 340px 1fr;
+        background: #fff;
+        border-radius: 28px;
+        overflow: hidden;
+        box-shadow: 0 30px 70px -20px rgba(40, 60, 140, .25);
+    }
+    @@media (max-width: 991.98px) { .ev-shell { grid-template-columns: 1fr; } }
 
-            @if (TempData["EventSuccess"] is string success)
-            {
-                <div class="alert alert-success" role="status">@success</div>
-            }
+    /* ---------- Left panel ---------- */
+    .ev-side {
+        position: relative;
+        padding: 2.5rem 2rem;
+        color: #fff;
+        background: linear-gradient(160deg, #1d3bff 0%, #6a2cff 55%, #b02cff 100%);
+        overflow: hidden;
+    }
+    .ev-side::before, .ev-side::after {
+        content: ""; position: absolute; border-radius: 50%;
+        background: rgba(255,255,255,.10);
+    }
+    .ev-side::before { width: 260px; height: 260px; right: -90px; top: -90px; }
+    .ev-side::after  { width: 200px; height: 200px; left: -70px; bottom: -70px; }
+    .ev-side > * { position: relative; z-index: 1; }
+    .ev-badge {
+        display: inline-flex; align-items: center; gap: .45rem;
+        background: rgba(255,255,255,.18); backdrop-filter: blur(6px);
+        padding: .35rem .85rem; border-radius: 999px;
+        font-size: .78rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+    }
+    .ev-side h1 { font-size: 1.85rem; font-weight: 800; line-height: 1.25; margin: 1.25rem 0 .75rem; }
+    .ev-side p { opacity: .85; font-size: .95rem; }
+    .ev-tips { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: 1rem; }
+    .ev-tips li { display: flex; gap: .8rem; font-size: .9rem; align-items: flex-start; }
+    .ev-tips .dot {
+        flex: 0 0 34px; height: 34px; border-radius: 12px;
+        background: rgba(255,255,255,.2);
+        display: flex; align-items: center; justify-content: center; font-size: 1rem;
+    }
+    .ev-tips strong { display: block; font-size: .92rem; }
+    .ev-tips span.t { opacity: .8; }
 
-            <form method="post" action="@Url.Content("~/EmployerEvents/Create")">
-                @Html.AntiForgeryToken()
-                @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+    /* ---------- Form ---------- */
+    .ev-form { padding: 2.5rem 2.75rem; }
+    @@media (max-width: 575.98px) { .ev-form { padding: 1.75rem 1.25rem; } }
 
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <label for="EventName" class="form-label">Tên sự kiện</label>
-                        @Html.TextBoxFor(m => m.EventName,
-                        new { @class = "form-control", maxlength = "200", required = "required" })
+    .ev-section { margin-bottom: 2rem; }
+    .ev-section-title {
+        display: flex; align-items: center; gap: .65rem;
+        font-weight: 700; font-size: 1.05rem; color: #1b2240; margin-bottom: 1.1rem;
+    }
+    .ev-section-title .ico {
+        width: 36px; height: 36px; border-radius: 12px;
+        background: linear-gradient(135deg, #e6ecff, #f1e6ff);
+        display: flex; align-items: center; justify-content: center; font-size: 1.05rem;
+    }
+
+    .ev-field label {
+        display: block; font-size: .78rem; font-weight: 700; color: #5b6486;
+        text-transform: uppercase; letter-spacing: .05em; margin-bottom: .4rem;
+    }
+    .ev-field label .req { color: #ef4444; }
+    .ev-field .form-control {
+        background: #f4f6fb; border: 2px solid transparent; border-radius: 14px;
+        padding: .8rem 1rem; font-size: .96rem; color: #1b2240;
+        transition: all .18s ease;
+    }
+    .ev-field .form-control::placeholder { color: #a3aac4; }
+    .ev-field .form-control:hover { background: #eef1f9; }
+    .ev-field .form-control:focus {
+        background: #fff; border-color: #6a5cff;
+        box-shadow: 0 0 0 5px rgba(106, 92, 255, .14);
+    }
+    .ev-field textarea.form-control { resize: vertical; min-height: 150px; }
+    .ev-hint { font-size: .78rem; color: #8b93b1; margin-top: .35rem; }
+    .ev-counter { text-align: right; font-size: .78rem; color: #8b93b1; margin-top: .35rem; }
+
+    .ev-tz {
+        display: flex; align-items: center; gap: .6rem;
+        background: #eef3ff; color: #3b4ea8; border-radius: 14px;
+        padding: .7rem 1rem; font-size: .88rem; margin-bottom: 1.75rem;
+    }
+
+    .ev-actions {
+        display: flex; gap: .75rem; justify-content: flex-end;
+        padding-top: 1.5rem; border-top: 1px solid #edf0f7;
+    }
+    .ev-btn {
+        border: 0; border-radius: 14px; padding: .85rem 1.75rem;
+        font-weight: 700; font-size: .96rem; transition: transform .15s, box-shadow .15s;
+    }
+    .ev-btn-ghost { background: #f1f3f9; color: #4a5373; text-decoration: none; display: inline-flex; align-items: center; }
+    .ev-btn-ghost:hover { background: #e7eaf4; color: #2a3354; }
+    .ev-btn-primary {
+        color: #fff; background: linear-gradient(135deg, #3b4bff, #8a2cff);
+        box-shadow: 0 12px 24px -10px rgba(90, 60, 255, .7);
+    }
+    .ev-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 28px -10px rgba(90, 60, 255, .8); }
+    @@media (max-width: 575.98px) { .ev-actions { flex-direction: column-reverse; } .ev-btn { width: 100%; justify-content: center; } }
+
+    .ev-alert-ok {
+        background: #e8f8ef; color: #17693d; border-radius: 14px;
+        padding: .85rem 1rem; margin-bottom: 1.5rem; font-weight: 500;
+    }
+    .validation-summary-errors {
+        background: #fdecec; color: #b42318; border-radius: 14px;
+        padding: .8rem 1rem; margin-bottom: 1.5rem; font-size: .9rem;
+    }
+    .validation-summary-errors ul { margin: 0; padding-left: 1.1rem; }
+    .field-validation-error { color: #d92d20; font-size: .8rem; display: block; margin-top: .3rem; }
+    .input-validation-error { border-color: #f97066 !important; background: #fff6f5 !important; }
+</style>
+
+<div class="ev-page py-5">
+    <section class="container" style="max-width: 1080px;">
+        <div class="ev-shell">
+
+            <!-- Bên trái: giới thiệu & gợi ý -->
+            <aside class="ev-side">
+                <span class="ev-badge">🎓 Dành cho doanh nghiệp</span>
+                <h1>Đăng sự kiện, kết nối cựu sinh viên</h1>
+                <p>Chia sẻ hội thảo, ngày hội tuyển dụng hoặc hoạt động của công ty để tiếp cận đúng ứng viên tiềm năng.</p>
+
+                <ul class="ev-tips">
+                    <li>
+                        <span class="dot">✍️</span>
+                        <div><strong>Tên rõ ràng</strong><span class="t">Nêu đúng chủ đề để dễ thu hút người xem.</span></div>
+                    </li>
+                    <li>
+                        <span class="dot">🗓️</span>
+                        <div><strong>Thời gian chính xác</strong><span class="t">Kiểm tra lại giờ bắt đầu, kết thúc và hạn đăng ký.</span></div>
+                    </li>
+                    <li>
+                        <span class="dot">📍</span>
+                        <div><strong>Địa điểm cụ thể</strong><span class="t">Ghi địa chỉ hoặc đường dẫn nếu tổ chức trực tuyến.</span></div>
+                    </li>
+                </ul>
+            </aside>
+
+            <!-- Bên phải: form -->
+            <div class="ev-form">
+                @if (TempData["EventSuccess"] is string success)
+                {
+                    <div class="ev-alert-ok" role="status">✅ @success</div>
+                }
+
+                <div class="ev-tz">🕒 <span>Các mốc thời gian nhập theo <strong>giờ Việt Nam (GMT+7)</strong>.</span></div>
+
+                <form method="post" action="@Url.Content("~/EmployerEvents/Create")" novalidate>
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(false, "")
+
+                    <div class="ev-section">
+                        <div class="ev-section-title"><span class="ico">📝</span> Thông tin chung</div>
+                        <div class="row g-3">
+                            <div class="col-12 ev-field">
+                                <label for="EventName">Tên sự kiện <span class="req">*</span></label>
+                                @Html.TextBoxFor(m => m.EventName,
+                                    new { @class = "form-control", maxlength = "200", required = "required",
+                                          placeholder = "VD: Ngày hội tuyển dụng IT 2027" })
+                                @Html.ValidationMessageFor(m => m.EventName)
+                            </div>
+                            <div class="col-12 ev-field">
+                                <label for="Location">Địa điểm</label>
+                                @Html.TextBoxFor(m => m.Location,
+                                    new { @class = "form-control", maxlength = "300",
+                                          placeholder = "Hội trường, địa chỉ hoặc link trực tuyến" })
+                                @Html.ValidationMessageFor(m => m.Location)
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="col-md-6">
-                        <label for="Location" class="form-label">Địa điểm</label>
-                        @Html.TextBoxFor(m => m.Location,
-                                                new { @class = "form-control", maxlength = "300" })
+                    <div class="ev-section">
+                        <div class="ev-section-title"><span class="ico">⏰</span> Thời gian &amp; số lượng</div>
+                        <div class="row g-3">
+                            <div class="col-md-6 ev-field">
+                                <label for="StartAt">Bắt đầu <span class="req">*</span></label>
+                                @Html.TextBoxFor(m => m.StartAt, "{0:yyyy-MM-ddTHH:mm}",
+                                    new { @class = "form-control", type = "datetime-local", required = "required" })
+                                @Html.ValidationMessageFor(m => m.StartAt)
+                            </div>
+                            <div class="col-md-6 ev-field">
+                                <label for="EndAt">Kết thúc</label>
+                                @Html.TextBoxFor(m => m.EndAt, "{0:yyyy-MM-ddTHH:mm}",
+                                    new { @class = "form-control", type = "datetime-local" })
+                                @Html.ValidationMessageFor(m => m.EndAt)
+                            </div>
+                            <div class="col-md-6 ev-field">
+                                <label for="RegistrationDeadline">Hạn đăng ký</label>
+                                @Html.TextBoxFor(m => m.RegistrationDeadline, "{0:yyyy-MM-ddTHH:mm}",
+                                    new { @class = "form-control", type = "datetime-local" })
+                                @Html.ValidationMessageFor(m => m.RegistrationDeadline)
+                            </div>
+                            <div class="col-md-6 ev-field">
+                                <label for="Capacity">Số chỗ</label>
+                                @Html.TextBoxFor(m => m.Capacity,
+                                    new { @class = "form-control", type = "number", min = "1",
+                                          placeholder = "VD: 100" })
+                                <div class="ev-hint">Để trống nếu không giới hạn.</div>
+                                @Html.ValidationMessageFor(m => m.Capacity)
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="col-md-6">
-                        <label for="StartAt" class="form-label">Bắt đầu</label>
-                        @Html.TextBoxFor(m => m.StartAt, "{0:yyyy-MM-ddTHH:mm}",
-                                                new { @class = "form-control", type = "datetime-local", required = "required" })
+                    <div class="ev-section">
+                        <div class="ev-section-title"><span class="ico">📄</span> Nội dung sự kiện</div>
+                        <div class="ev-field">
+                            @Html.TextAreaFor(m => m.Description,
+                                new { @class = "form-control", rows = "6",
+                                      placeholder = "Giới thiệu chương trình, diễn giả, đối tượng tham dự, quyền lợi..." })
+                            @Html.ValidationMessageFor(m => m.Description)
+                        </div>
                     </div>
 
-                    <div class="col-md-6">
-                        <label for="EndAt" class="form-label">Kết thúc</label>
-                        @Html.TextBoxFor(m => m.EndAt, "{0:yyyy-MM-ddTHH:mm}",
-                                                new { @class = "form-control", type = "datetime-local" })
+                    <div class="ev-actions">
+                        <a href="javascript:history.back()" class="ev-btn ev-btn-ghost">Hủy</a>
+                        <button type="submit" class="ev-btn ev-btn-primary">🚀 Đăng sự kiện</button>
                     </div>
-
-                    <div class="col-md-6">
-                        <label for="RegistrationDeadline" class="form-label">Hạn đăng ký</label>
-                        @Html.TextBoxFor(m => m.RegistrationDeadline, "{0:yyyy-MM-ddTHH:mm}",
-                                                new { @class = "form-control", type = "datetime-local" })
-                    </div>
-
-                    <div class="col-md-6">
-                        <label for="Capacity" class="form-label">Số chỗ</label>
-                        @Html.TextBoxFor(m => m.Capacity,
-                                                new { @class = "form-control", type = "number", min = "1" })
-                    </div>
-
-                    <div class="col-12">
-                        <label for="Description" class="form-label">Nội dung sự kiện</label>
-                        @Html.TextAreaFor(m => m.Description,
-                                                new { @class = "form-control", rows = "5" })
-                    </div>
-                </div>
-
-                <button type="submit" class="btn btn-primary mt-4">
-                    Đăng sự kiện
-                </button>
-            </form>
+                </form>
+            </div>
         </div>
-    </div>
-</section>
+    </section>
+</div>

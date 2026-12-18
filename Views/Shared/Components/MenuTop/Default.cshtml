@@ -229,9 +229,9 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path fill="currentColor"
                               d="M12 2 15 4 18.5 4.5 19 8 21 11
-                             19.5 14.5 19 18 15.5 19 12 22
-                             8.5 20 5 19 4 15.5 2 12
-                             4 8.5 5 5 8.5 4Z" />
+                                 19.5 14.5 19 18 15.5 19 12 22
+                                 8.5 20 5 19 4 15.5 2 12
+                                 4 8.5 5 5 8.5 4Z" />
                         <path d="m7.5 12 3 3 6-6"
                               fill="none"
                               stroke="white"
@@ -326,7 +326,7 @@
             @if (User.IsInRole("Alumni"))
             {
                 <a href="@Url.Action("Index", "EmploymentSurveys",
-                                    new { area = "" })"
+                                                       new { area = "" })"
            class="ac-profile-link">
             <span>
                 <i class="fa fa-list-alt me-2"
@@ -338,10 +338,21 @@
                 </a>
                 }
 
+            @if (User.IsInRole("Alumni") || User.IsInRole("Employer"))
+            {
+                <a href="@Url.Content("~/Donations")" class="ac-profile-link">
+                    <span>
+                        <i class="fa fa-heart me-2" aria-hidden="true"></i>
+                        Ủng hộ kinh phí
+                    </span>
+                    <span aria-hidden="true">›</span>
+                </a>
+            }
+
             @if (User.IsInRole("Admin"))
             {
                 <a href="@Url.Action("Index", "EmploymentSurveys",
-                                    new { area = "Admin" })"
+                                                       new { area = "Admin" })"
            class="ac-profile-link">
             <span>
                 <i class="fa fa-list-alt me-2"
@@ -430,7 +441,7 @@
         }
 
     /* Giữ huy hiệu đứng yên khi mở menu.
-       CSS cũ của bạn đang xoay mọi SVG trong nút tài khoản. */
+           CSS cũ của bạn đang xoay mọi SVG trong nút tài khoản. */
     .ac-account .ac-account-toggle .ac-verified-icon svg,
     .ac-account[open] > .ac-account-toggle .ac-verified-icon svg {
         transform: none;

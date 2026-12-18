@@ -1,0 +1,45 @@
+﻿@model List<AlumniJobConnect.Features.Donations.DonationRow>
+@using AlumniJobConnect.Features.Donations
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+<link rel="stylesheet" href="~/assets/css/donations.css" asp-append-version="true" />
+@{ var c=(CampaignStats)ViewBag.Campaign; ViewData["Title"]=c.Title; }
+<main class="dn-wrap"><a href="@Url.RouteUrl("AdminDonations")">← Các đợt ủng hộ</a>
+<div class="dn-hero"><h1>@c.Title</h1><p>@c.StateLabel · @c.StartsOn.ToString("dd/MM/yyyy") – @c.EndsOn.ToString("dd/MM/yyyy")</p>
+<h2>Đã nhận: @DonationLabels.Money(c.ConfirmedAmount)</h2><p>@c.ConfirmedCount khoản đã xác nhận</p></div>
+@if (TempData["DonationSuccess"] is string success) { <div class="dn-alert" role="status">@success</div> }
+@if (TempData["DonationError"] is string error) { <div class="dn-alert dn-error" role="alert">@error</div> }
+<div class="dn-card"><p class="dn-pre">@c.Description</p>
+<p>Ngân hàng: @c.BankName · Số tài khoản: @c.AccountNumber · Chủ tài khoản: @c.AccountHolder</p>
+<form method="post" action="@Url.RouteUrl("AdminDonationClose",new{id=c.CampaignId})">
+@Html.AntiForgeryToken()<input type="hidden" name="version" value="@c.Version" />
+<input type="hidden" name="closed" value="@(c.IsClosed?"false":"true")" />
+<button type="submit" class="dn-btn">@(c.IsClosed?"Bỏ đóng thủ công":"Đóng nhận đăng ký mới")</button></form>
+<p>Đóng đợt không ngăn việc đối chiếu những khoản đã chuyển. Chỉ xác nhận sau khi kiểm tra tiền vào tài khoản.</p>
+</div>
+<div class="dn-card dn-scroll"><table class="dn-table"><thead><tr><th>Người đóng góp</th><th>Số tiền / mã</th><th>Trạng thái</th><th>Đối chiếu</th></tr></thead><tbody>
+@foreach(var d in Model){<tr><td>@d.FullName<br /><small>@d.CreatedAt.ToString("dd/MM/yyyy HH:mm")</small><p>@d.Note</p></td>
+<td>@DonationLabels.Money(d.Amount)<br /><code>@d.TransferCode</code><p>Thông tin người gửi: @d.TransferReference</p></td>
+<td><span class="dn-badge">@DonationLabels.State(d.State)</span>
+@if(d.HandledAt.HasValue){<p>@d.HandledAt.Value.ToString("dd/MM/yyyy HH:mm")<br />Admin #@d.HandledByUserId</p>}
+<p>@d.AdminNote</p>@if(d.BankTransactionId!=null){<p>Giao dịch: @d.BankTransactionId</p>}</td>
+<td>
+@if(d.State=="Pending"){
+<form method="post" action="@Url.RouteUrl("AdminDonationReview",new{id=d.DonationId})"
+      onsubmit="return confirm('Bạn đã kiểm tra số tiền và mã giao dịch thực tế trên ngân hàng?');">
+@Html.AntiForgeryToken()<input type="hidden" name="version" value="@d.Version" />
+<label for="bank-@d.DonationId">Mã giao dịch thực nhận</label><input id="bank-@d.DonationId" name="bankTransactionId" maxlength="100" placeholder="Bắt buộc khi xác nhận" />
+<label for="note-@d.DonationId">Ghi chú / lý do</label><textarea id="note-@d.DonationId" name="adminNote" maxlength="1000"></textarea>
+<div class="dn-actions"><button class="dn-btn" name="confirmed" value="true" type="submit">Đã nhận đủ tiền</button>
+<button class="dn-btn dn-secondary" name="confirmed" value="false" type="submit">Chưa xác minh được</button></div>
+</form>
+}else{<span>Không có thao tác</span>}
+</td></tr>}
+</tbody></table>@if(Model.Count==0){<p>Chưa có khoản đóng góp.</p>}</div>
+<nav class="dn-actions" aria-label="Phân trang">
+@if ((int)ViewBag.Page > 1) { <a href="@Url.RouteUrl("AdminDonationDetails",new { page=(int)ViewBag.Page-1, id=c.CampaignId })">← Trang trước</a> }
+<span>Trang @ViewBag.Page</span>
+@if ((bool)ViewBag.HasMore) { <a href="@Url.RouteUrl("AdminDonationDetails",new { page=(int)ViewBag.Page+1, id=c.CampaignId })">Trang sau →</a> }
+</nav></main>

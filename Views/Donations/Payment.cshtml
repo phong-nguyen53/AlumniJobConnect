@@ -1,0 +1,38 @@
+﻿@model AlumniJobConnect.Features.Donations.PaymentPage
+@using AlumniJobConnect.Features.Donations
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link rel="stylesheet" href="~/assets/css/donations.css" asp-append-version="true" />
+@{ViewData["Title"]="Thông tin đóng góp";}
+<main class="dn-wrap"><a href="@Url.RouteUrl("MyDonations")">← Lịch sử của tôi</a>
+<div class="dn-hero"><h1>@Model.Campaign.Title</h1><p>@DonationLabels.State(Model.Donation.State)</p></div>
+@if (TempData["DonationSuccess"] is string success) { <div class="dn-alert" role="status">@success</div> }
+@if (TempData["DonationError"] is string error) { <div class="dn-alert dn-error" role="alert">@error</div> }
+<div class="dn-grid"><section class="dn-card"><h2>Khoản đóng góp của bạn</h2>
+<strong class="dn-amount">@DonationLabels.Money(Model.Donation.Amount)</strong>
+<p>Nội dung chuyển khoản:</p><code class="dn-code">@Model.Donation.TransferCode</code>
+<p>Ngày đăng ký: @Model.Donation.CreatedAt.ToString("dd/MM/yyyy HH:mm")</p>
+@if(!string.IsNullOrWhiteSpace(Model.Donation.AdminNote)){<p>Ghi chú Admin: @Model.Donation.AdminNote</p>}
+@if(Model.Donation.HandledAt.HasValue){<p>Ngày xử lý: @Model.Donation.HandledAt.Value.ToString("dd/MM/yyyy HH:mm")</p>}
+</section><section class="dn-card">
+@if(Model.Donation.State=="AwaitingTransfer") {
+@if(Model.Campaign.IsOpen){
+<h2>Thông tin nhận chuyển khoản</h2>
+<dl><dt>Ngân hàng</dt><dd>@Model.Campaign.BankName</dd><dt>Số tài khoản</dt><dd>@Model.Campaign.AccountNumber</dd><dt>Chủ tài khoản</dt><dd>@Model.Campaign.AccountHolder</dd></dl>
+@if(!string.IsNullOrWhiteSpace(Model.Campaign.QrImagePath)){<img class="dn-qr" src="@Url.Content("~"+Model.Campaign.QrImagePath)" alt="Mã QR tài khoản nhận tiền" />}
+<p>Kiểm tra người nhận, nhập đúng số tiền và nội dung chuyển khoản ở trên trong ứng dụng ngân hàng. QR có thể chỉ chứa tài khoản, không tự điền số tiền và nội dung.</p>
+} else {<div class="dn-alert dn-error">Đợt đã ngừng nhận đăng ký. Không chuyển tiền mới. Nếu bạn đã chuyển trước đó, báo bên dưới để Admin đối chiếu.</div>}
+<form method="post" action="@Url.RouteUrl("DonationTransferred",new{id=Model.Donation.DonationId})">
+@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Model.Donation.Version" />
+<label for="reference">Mã giao dịch hoặc ghi chú đối chiếu (tùy chọn)</label><input id="reference" name="transferReference" maxlength="200" />
+<p>Chỉ bấm sau khi chuyển khoản thành công. Hệ thống chưa tự kiểm tra ngân hàng.</p>
+<button class="dn-btn" type="submit">Tôi đã chuyển khoản</button></form>
+<form method="post" action="@Url.RouteUrl("DonationCancel",new{id=Model.Donation.DonationId})" onsubmit="return confirm('Chỉ hủy nếu bạn chưa chuyển tiền. Tiếp tục?');">
+@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Model.Donation.Version" />
+<button class="dn-btn dn-secondary" type="submit">Hủy đăng ký chưa chuyển tiền</button></form>
+} else if(Model.Donation.State=="Pending"){<h2>Đang chờ đối chiếu</h2><p>Admin sẽ kiểm tra tiền thực nhận và cập nhật kết quả. Bạn không cần chuyển thêm tiền.</p>}
+else if(Model.Donation.State=="Confirmed"){<h2>Cảm ơn bạn đã đồng hành!</h2><p>Khoản đóng góp đã được xác nhận và cộng vào tổng kinh phí.</p>}
+else{<p>@DonationLabels.State(Model.Donation.State). Nếu đã chuyển tiền mà chưa được xác nhận, liên hệ ban tổ chức và cung cấp mã chuyển khoản để đối chiếu; không chuyển lại.</p>}
+</section></div></main>

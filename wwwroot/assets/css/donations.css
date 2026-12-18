@@ -1,0 +1,22 @@
+﻿.dn-wrap{max-width:1180px;margin:32px auto;padding:0 20px;color:#173f36;font-family:Arial,sans-serif}
+.dn-hero{padding:30px 34px;background:linear-gradient(120deg,#0d4739,#009d78);color:#fff;border-radius:18px;margin:20px 0}
+.dn-hero h1{font-size:32px;margin:10px 0;font-weight:700;color:#fff}
+.dn-hero h2{color:#fff;font-size:26px}.dn-hero p{color:#e2f5ee}
+.dn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:20px 0}
+.dn-card{border:1px solid #dce9e3;border-radius:14px;padding:26px;background:#fff;margin:18px 0;box-shadow:0 5px 20px #183c2f08}
+.dn-grid>.dn-card{margin:0}.dn-card h2{font-size:23px;color:#173f36;margin:12px 0}.dn-card h3{font-size:20px}
+.dn-card p{line-height:1.7;color:#526d64}.dn-card label{display:block;margin:15px 0 7px;font-weight:600}
+.dn-card input:not([type=hidden]),.dn-card textarea{width:100%;padding:11px 12px;border:1px solid #bccfc6;border-radius:6px;background:#fff;color:#173f36;box-sizing:border-box;font:inherit}
+.dn-card input:focus,.dn-card textarea:focus{outline:2px solid #00a67c;outline-offset:2px}
+.dn-btn{display:inline-block;border:0;background:#00896a;color:#fff!important;padding:11px 18px;border-radius:7px;text-decoration:none;font-weight:600;cursor:pointer;margin:6px 0}
+.dn-btn:hover{background:#006e54}.dn-secondary{background:#edf3f0;color:#365d50!important;border:1px solid #becfc6}
+.dn-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0}
+.dn-badge{display:inline-block;background:#e3f6ed;color:#07674c;padding:6px 11px;border-radius:20px;font-size:14px}
+.dn-amount{display:block;color:#008564;font-size:30px;margin:20px 0}.dn-pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.dn-alert{padding:16px;background:#e8f7ee;border:1px solid #b3ddc6;border-radius:8px;margin:14px 0}.dn-error{color:#a02c34;background:#fff0f0}
+.dn-qr{width:250px;max-width:100%;height:auto;display:block;margin:18px auto}
+.dn-code{display:block;overflow-wrap:anywhere;font-size:18px;padding:16px;background:#f0f6f3;color:#07543f}
+.dn-table{width:100%;border-collapse:collapse;text-align:left}.dn-table th{background:#edf5f1;padding:14px;white-space:nowrap}
+.dn-table td{padding:14px;border-bottom:1px solid #e1eae5;vertical-align:top;min-width:130px;max-width:340px;overflow-wrap:anywhere}
+.dn-scroll{overflow-x:auto}.dn-card dd{margin:5px 0 13px}.dn-card dt{font-weight:600}
+@media(max-width:760px){.dn-grid{grid-template-columns:1fr}.dn-hero{padding:24px}.dn-hero h1{font-size:26px}.dn-wrap{padding:0 12px}.dn-card{padding:18px}}

@@ -1,0 +1,38 @@
+﻿@model AlumniJobConnect.Features.Donations.CampaignPage
+@using AlumniJobConnect.Features.Donations
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link rel="stylesheet" href="~/assets/css/donations.css" asp-append-version="true" />
+@{ ViewData["Title"]=Model.Campaign.Title; }
+<main class="dn-wrap">
+<a href="@Url.RouteUrl("DonationList")">← Các đợt ủng hộ</a>
+<div class="dn-hero"><span>@Model.Campaign.StateLabel</span><h1>@Model.Campaign.Title</h1>
+<p>@Model.Campaign.StartsOn.ToString("dd/MM/yyyy") – @Model.Campaign.EndsOn.ToString("dd/MM/yyyy")</p></div>
+@if (TempData["DonationSuccess"] is string success) { <div class="dn-alert" role="status">@success</div> }
+@if (TempData["DonationError"] is string error) { <div class="dn-alert dn-error" role="alert">@error</div> }
+<div class="dn-grid">
+<section class="dn-card"><h2>Mục đích sử dụng kinh phí</h2><p class="dn-pre">@Model.Campaign.Description</p>
+<h3>Đã nhận: @DonationLabels.Money(Model.Campaign.ConfirmedAmount)</h3>
+<p>@Model.Campaign.ConfirmedCount khoản đã xác nhận</p>
+@if(Model.Campaign.TargetAmount.HasValue){<p>Mục tiêu: @DonationLabels.Money(Model.Campaign.TargetAmount.Value)</p>}
+<p>Chỉ tính tiền Admin đã đối chiếu và xác nhận.</p>
+</section>
+<section class="dn-card"><h2>Đăng ký đóng góp</h2>
+@if(Model.Campaign.IsOpen && (User.IsInRole("Alumni") || User.IsInRole("Employer"))) {
+<form method="post" action="@Url.RouteUrl("DonationPledge")">
+@Html.AntiForgeryToken()
+<div asp-validation-summary="All" class="dn-error"></div>
+<input type="hidden" name="CampaignId" value="@Model.Campaign.CampaignId" />
+<input type="hidden" name="RequestId" value="@Model.Input.RequestId" />
+<label for="amount">Số tiền (VND)</label>
+<input id="amount" name="Amount" type="number" min="1000" max="1000000000" step="1" required value="@Model.Input.Amount" />
+<label for="note">Lời nhắn (tùy chọn)</label><textarea id="note" name="Note" maxlength="1000">@Model.Input.Note</textarea>
+<p>Bước tiếp theo hiển thị thông tin nhận tiền và mã chuyển khoản của bạn.</p>
+<button class="dn-btn" type="submit">Tiếp tục chuyển khoản</button>
+</form>
+} else if(!Model.Campaign.IsOpen){<p>Đợt hiện không nhận đăng ký đóng góp mới.</p>}
+else{<p>Vui lòng đăng nhập tài khoản sinh viên/cựu sinh viên hoặc doanh nghiệp để đóng góp.</p>
+<a class="dn-btn" href="@Url.Action("Login","Account",new{area=""})">Đăng nhập</a>}
+</section></div></main>
